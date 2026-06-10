@@ -1,0 +1,6 @@
+CREATE TABLE goals_log (
+    id SERIAL PRIMARY KEY,
+    goal_id INTEGER REFERENCES goals(id) NOT NULL,
+    date_logged TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    new_value REAL NOT NULL
+);
