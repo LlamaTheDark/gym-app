@@ -31,6 +31,8 @@ $router->get('/', [HomeController::class, 'getHome']);
 $router->get('/exercises', [ExerciseController::class, 'index']);
 $router->get('/exercises/create', [ExerciseController::class, 'create']);
 $router->post('/exercises', [ExerciseController::class, 'store']);
+$router->get('/exercises/{id}/edit', [ExerciseController::class, 'edit']);
+$router->post('/exercises/{id}/update', [ExerciseController::class, 'update']);
 $router->get('/exercises/log', [ExerciseController::class, 'createLog']);
 $router->post('/exercises/log', [ExerciseController::class, 'storeLog']);
 $router->get('/exercise-log', [ExerciseController::class, 'logs']);

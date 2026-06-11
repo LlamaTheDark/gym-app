@@ -39,14 +39,22 @@ final class MuscleGroupService {
     public function weeklyProgress(): array {
         return array_map(function (array $row): array {
             $goal = (int) $row['weekly_goal'];
-            $completed = (int) $row['sets_completed'];
+            $completed = (float) $row['sets_completed'];
+            $remaining = max(0, $goal - $completed);
             $percent = $goal > 0 ? min(100, (int) round(($completed / $goal) * 100)) : 0;
 
-            $row['sets_remaining'] = max(0, $goal - $completed);
+            $row['sets_completed'] = $completed;
+            $row['sets_completed_display'] = $this->formatSets($completed);
+            $row['sets_remaining'] = $remaining;
+            $row['sets_remaining_display'] = $this->formatSets($remaining);
             $row['percent'] = $percent;
             $row['is_complete'] = $goal > 0 && $completed >= $goal;
             return $row;
         }, $this->muscleGroups->weeklyProgress());
+    }
+
+    private function formatSets(float $sets): string {
+        return rtrim(rtrim(number_format($sets, 2, '.', ''), '0'), '.');
     }
 
     /** @param array<string, mixed> $input @return array{0: string, 1: int} */

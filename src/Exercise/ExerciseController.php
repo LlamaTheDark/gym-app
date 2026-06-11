@@ -64,6 +64,62 @@ final class ExerciseController {
         }
     }
 
+
+
+    public function edit(Request $request, string $id): void {
+        $exercise = $this->service->exerciseForEdit((int) $id);
+
+        if ($exercise === null) {
+            Response::abort();
+        }
+
+        $this->renderer->render('exercises/create-exercise', [
+            ...$this->service->exerciseFormData(),
+            'csrf' => $this->csrf,
+            'old' => $exercise,
+            'errors' => [],
+            'formAction' => '/exercises/' . (int) $id . '/update',
+            'heading' => 'Edit exercise',
+            'intro' => 'Update the exercise name, muscle groups, and partial set credit for each group.',
+            'submitLabel' => 'Update exercise',
+            'cancelUrl' => '/exercises',
+        ]);
+    }
+
+    public function update(Request $request, string $id): void {
+        $this->csrf->requireValid($request);
+
+        try {
+            $this->service->updateExercise((int) $id, $request->post);
+            $this->flash->success('Exercise updated.');
+            Response::redirect('/exercises');
+        } catch (ValidationException $e) {
+            $this->renderer->render('exercises/create-exercise', [
+                ...$this->service->exerciseFormData(),
+                'csrf' => $this->csrf,
+                'old' => $request->post,
+                'errors' => $e->errors,
+                'formAction' => '/exercises/' . (int) $id . '/update',
+                'heading' => 'Edit exercise',
+                'intro' => 'Update the exercise name, muscle groups, and partial set credit for each group.',
+                'submitLabel' => 'Update exercise',
+                'cancelUrl' => '/exercises',
+            ]);
+        } catch (Throwable $e) {
+            $this->renderer->render('exercises/create-exercise', [
+                ...$this->service->exerciseFormData(),
+                'csrf' => $this->csrf,
+                'old' => $request->post,
+                'errors' => ['Could not update this exercise. Check the form values and try again.'],
+                'formAction' => '/exercises/' . (int) $id . '/update',
+                'heading' => 'Edit exercise',
+                'intro' => 'Update the exercise name, muscle groups, and partial set credit for each group.',
+                'submitLabel' => 'Update exercise',
+                'cancelUrl' => '/exercises',
+            ]);
+        }
+    }
+
     public function createLog(Request $request): void {
         $this->renderer->render('exercises/log-exercise', [
             ...$this->service->logFormData(),

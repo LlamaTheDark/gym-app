@@ -11,6 +11,7 @@ use DateTimeZone;
 
 final class ExerciseService {
     private const APP_TIMEZONE = 'America/Denver';
+    private const DEFAULT_SET_CREDIT = '1';
 
     public function __construct(
         private ExerciseRepository $exercises,
@@ -29,23 +30,39 @@ final class ExerciseService {
 
     /** @param array<string, mixed> $input */
     public function createExercise(array $input): void {
-        $name = trim((string) ($input['name'] ?? ''));
-        $muscleGroupIds = $this->cleanIdList($input['muscle_group_ids'] ?? []);
-
-        $errors = [];
-        if ($name === '') {
-            $errors[] = 'Exercise name is required.';
-        }
-        if ($muscleGroupIds === []) {
-            $errors[] = 'Choose at least one muscle group.';
-        }
-
-        if ($errors !== []) {
-            throw new ValidationException($errors);
-        }
+        [$name, $muscleGroupCredits] = $this->validatedExerciseData($input);
 
         $exerciseId = $this->exercises->create($name);
-        $this->exercises->syncMuscleGroups($exerciseId, $muscleGroupIds);
+        $this->exercises->syncMuscleGroups($exerciseId, $muscleGroupCredits);
+    }
+
+    /** @param array<string, mixed> $input */
+    public function updateExercise(int $id, array $input): void {
+        if ($this->exercises->find($id) === null) {
+            throw new ValidationException(['Exercise not found.']);
+        }
+
+        [$name, $muscleGroupCredits] = $this->validatedExerciseData($input);
+
+        $this->exercises->update($id, $name);
+        $this->exercises->syncMuscleGroups($id, $muscleGroupCredits);
+    }
+
+    /** @return ?array<string, mixed> */
+    public function exerciseForEdit(int $id): ?array {
+        $exercise = $this->exercises->find($id);
+
+        if ($exercise === null) {
+            return null;
+        }
+
+        $credits = $this->exercises->muscleGroupCredits($id);
+
+        return [
+            ...$exercise,
+            'muscle_group_ids' => array_map('strval', array_keys($credits)),
+            'set_credits' => $credits,
+        ];
     }
 
     /** @return array{exercises: array<int, array<string, mixed>>} */
@@ -111,6 +128,51 @@ final class ExerciseService {
         return in_array($displayMode, ['full', 'compact'], true) ? $displayMode : 'full';
     }
 
+    /** @param array<string, mixed> $input @return array{0: string, 1: array<int, float>} */
+    private function validatedExerciseData(array $input): array {
+        $name = trim((string) ($input['name'] ?? ''));
+        $selectedIds = $this->cleanIdList($input['muscle_group_ids'] ?? []);
+        $creditInputs = $input['set_credits'] ?? [];
+        $validGroupIds = array_map(fn (array $group): int => (int) $group['id'], $this->muscleGroups->all());
+
+        $errors = [];
+        if ($name === '') {
+            $errors[] = 'Exercise name is required.';
+        }
+        if ($selectedIds === []) {
+            $errors[] = 'Choose at least one muscle group.';
+        }
+
+        $credits = [];
+        foreach ($selectedIds as $muscleGroupId) {
+            if (!in_array($muscleGroupId, $validGroupIds, true)) {
+                $errors[] = 'Choose valid muscle groups only.';
+                continue;
+            }
+
+            $rawCredit = self::DEFAULT_SET_CREDIT;
+            if (is_array($creditInputs) && array_key_exists((string) $muscleGroupId, $creditInputs)) {
+                $rawCredit = (string) $creditInputs[(string) $muscleGroupId];
+            } elseif (is_array($creditInputs) && array_key_exists($muscleGroupId, $creditInputs)) {
+                $rawCredit = (string) $creditInputs[$muscleGroupId];
+            }
+
+            $credit = $this->parseSetCredit($rawCredit);
+            if ($credit === null) {
+                $errors[] = 'Set credits must be greater than 0 and no more than 1.';
+                continue;
+            }
+
+            $credits[$muscleGroupId] = $credit;
+        }
+
+        if ($errors !== []) {
+            throw new ValidationException(array_values(array_unique($errors)));
+        }
+
+        return [$name, $credits];
+    }
+
     /** @param array<string, mixed> $input */
     private function validatedLogData(array $input): array {
         $exerciseId = (int) ($input['exercise_id'] ?? 0);
@@ -162,6 +224,25 @@ final class ExerciseService {
         ];
     }
 
+    private function parseSetCredit(string $raw): ?float {
+        $raw = trim($raw);
+        if ($raw === '') {
+            $raw = self::DEFAULT_SET_CREDIT;
+        }
+
+        if (!is_numeric($raw)) {
+            return null;
+        }
+
+        $credit = round((float) $raw, 2);
+
+        if ($credit <= 0 || $credit > 1) {
+            return null;
+        }
+
+        return $credit;
+    }
+
     private function localDate(string $value): DateTimeImmutable {
         return (new DateTimeImmutable($value))->setTimezone($this->timezone());
     }
@@ -192,12 +273,12 @@ final class ExerciseService {
         return (int) $raw;
     }
 
-    /** @param mixed $raw */
+    /** @param mixed $raw @return int[] */
     private function cleanIdList(mixed $raw): array {
         if (!is_array($raw)) {
             return [];
         }
 
-        return array_values(array_filter(array_map('intval', $raw), fn (int $id): bool => $id > 0));
+        return array_values(array_unique(array_filter(array_map('intval', $raw), fn (int $id): bool => $id > 0)));
     }
 }

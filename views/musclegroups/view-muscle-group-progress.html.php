@@ -7,7 +7,7 @@
     <div>
         <p class="eyebrow">Weekly volume</p>
         <h1>Muscle-group progress</h1>
-        <p class="muted">Progress equals the number of logged sets this week for exercises linked through <code>groups_worked</code>.</p>
+        <p class="muted">Progress equals logged sets this week multiplied by each exercise's muscle-group set credit.</p>
     </div>
     <a class="button" href="/muscle-groups/create">Create group</a>
 </section>
@@ -28,7 +28,7 @@
                 </div>
 
                 <p class="big-number">
-                    <?=$r->e((string) $group['sets_completed'])?>
+                    <?=$r->e((string) $group['sets_completed_display'])?>
                     <span>/ <?=$r->e((string) $group['weekly_goal'])?> sets</span>
                 </p>
 
@@ -41,7 +41,7 @@
                 <?php elseif ($group['is_complete']): ?>
                     <p class="status success">Weekly goal hit.</p>
                 <?php else: ?>
-                    <p class="status"><?=$r->e((string) $group['sets_remaining'])?> sets remaining this week.</p>
+                    <p class="status"><?=$r->e((string) $group['sets_remaining_display'])?> sets remaining this week.</p>
                 <?php endif; ?>
             </article>
         <?php endforeach; ?>

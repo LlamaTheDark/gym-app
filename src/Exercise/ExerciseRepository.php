@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Exercise;
 
 use PDO;
+use Throwable;
 
 final class ExerciseRepository {
     public function __construct(private PDO $pdo) {}
@@ -21,7 +22,17 @@ final class ExerciseRepository {
             SELECT
                 e.id,
                 e.name,
-                COALESCE(string_agg(mg.name, ', ' ORDER BY mg.name), '') AS muscle_groups,
+                COALESCE(
+                    string_agg(
+                        mg.name || CASE
+                            WHEN gw.set_credit = 1 THEN ''
+                            ELSE ' ×' || trim(to_char(gw.set_credit, 'FM999999990.##'))
+                        END,
+                        ', '
+                        ORDER BY mg.name
+                    ),
+                    ''
+                ) AS muscle_groups,
                 COUNT(mg.id) AS muscle_group_count
             FROM exercises e
             LEFT JOIN groups_worked gw ON gw.exercise_id = e.id
@@ -33,28 +44,73 @@ final class ExerciseRepository {
         return $stmt->fetchAll();
     }
 
+    /** @return ?array<string, mixed> */
+    public function find(int $id): ?array {
+        $stmt = $this->pdo->prepare('SELECT id, name FROM exercises WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        $exercise = $stmt->fetch();
+
+        return $exercise === false ? null : $exercise;
+    }
+
+    /** @return array<int, string> */
+    public function muscleGroupCredits(int $exerciseId): array {
+        $stmt = $this->pdo->prepare(<<<'SQL'
+            SELECT muscle_group_id, trim(to_char(set_credit, 'FM999999990.##')) AS set_credit
+            FROM groups_worked
+            WHERE exercise_id = :exercise_id
+        SQL);
+        $stmt->execute(['exercise_id' => $exerciseId]);
+
+        $credits = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $credits[(int) $row['muscle_group_id']] = (string) $row['set_credit'];
+        }
+
+        return $credits;
+    }
+
     public function create(string $name): int {
         $stmt = $this->pdo->prepare('INSERT INTO exercises (name) VALUES (:name) RETURNING id');
         $stmt->execute(['name' => $name]);
         return (int) $stmt->fetchColumn();
     }
 
-    /** @param int[] $muscleGroupIds */
-    public function syncMuscleGroups(int $exerciseId, array $muscleGroupIds): void {
-        $this->pdo->prepare('DELETE FROM groups_worked WHERE exercise_id = :exercise_id')
-            ->execute(['exercise_id' => $exerciseId]);
+    public function update(int $id, string $name): void {
+        $stmt = $this->pdo->prepare('UPDATE exercises SET name = :name WHERE id = :id');
+        $stmt->execute([
+            'id' => $id,
+            'name' => $name,
+        ]);
+    }
 
-        $stmt = $this->pdo->prepare(<<<'SQL'
-            INSERT INTO groups_worked (exercise_id, muscle_group_id)
-            VALUES (:exercise_id, :muscle_group_id)
-            ON CONFLICT DO NOTHING
-        SQL);
+    /** @param array<int, float> $muscleGroupCredits */
+    public function syncMuscleGroups(int $exerciseId, array $muscleGroupCredits): void {
+        $this->pdo->beginTransaction();
 
-        foreach (array_unique($muscleGroupIds) as $muscleGroupId) {
-            $stmt->execute([
-                'exercise_id' => $exerciseId,
-                'muscle_group_id' => $muscleGroupId,
-            ]);
+        try {
+            $this->pdo->prepare('DELETE FROM groups_worked WHERE exercise_id = :exercise_id')
+                ->execute(['exercise_id' => $exerciseId]);
+
+            $stmt = $this->pdo->prepare(<<<'SQL'
+                INSERT INTO groups_worked (exercise_id, muscle_group_id, set_credit)
+                VALUES (:exercise_id, :muscle_group_id, :set_credit)
+                ON CONFLICT (exercise_id, muscle_group_id) DO UPDATE
+                SET set_credit = EXCLUDED.set_credit
+            SQL);
+
+            foreach ($muscleGroupCredits as $muscleGroupId => $setCredit) {
+                $stmt->execute([
+                    'exercise_id' => $exerciseId,
+                    'muscle_group_id' => $muscleGroupId,
+                    'set_credit' => $setCredit,
+                ]);
+            }
+
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
         }
     }
 

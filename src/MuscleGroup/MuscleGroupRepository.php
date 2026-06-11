@@ -52,7 +52,7 @@ final class MuscleGroupRepository {
                 mg.id,
                 mg.name,
                 mg.weekly_goal,
-                COALESCE(SUM(el.sets), 0)::int AS sets_completed
+                COALESCE(SUM(el.sets * gw.set_credit), 0)::numeric(10,2) AS sets_completed
             FROM muscle_groups mg
             LEFT JOIN groups_worked gw ON gw.muscle_group_id = mg.id
             LEFT JOIN exercise_log el
