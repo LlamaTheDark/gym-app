@@ -14,7 +14,7 @@ final class Csrf {
         private Session $session,
     ) {}
 
-    public static function make() {
+    public static function make(): self {
         return new self(new Session());
     }
 
@@ -48,7 +48,7 @@ final class Csrf {
     }
 
     public function requireValid(Request $request): void {
-        $submitted = $request->post[self::FIELD_NAME];
+        $submitted = $request->post[self::FIELD_NAME] ?? null;
 
         if (!is_string($submitted) || !$this->verify($submitted)) {
             http_response_code(419);
