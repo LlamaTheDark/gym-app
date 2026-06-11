@@ -6,8 +6,9 @@ if (PHP_SAPI === 'cli-server') { // NOTE: only runs when running PHP's built-in 
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     $file = __DIR__ . $path;
 
-    if ($path !== '/' && is_file($file))
+    if ($path !== '/' && is_file($file)) {
         return false; // NOTE: if we return false here, php will serve the file normally instead of using this router script
+    }
 }
 
 require_once __DIR__ . '/../src/Shared/Support/functions.php';
@@ -15,14 +16,24 @@ require_once __DIR__ . '/../src/Shared/Support/functions.php';
 require_once __DIR__ . '/../bootstrap/session.php';
 require_once __DIR__ . '/../bootstrap/autoload.php';
 
+use App\Exercise\ExerciseController;
+use App\Home\HomeController;
 use App\Shared\Http\Request;
 use App\Shared\Http\Router;
-
-use App\Home\HomeController;
 
 $request = Request::capture();
 $router = new Router();
 
 $router->get('/', [HomeController::class, 'getHome']);
+
+$router->get('/exercises', [ExerciseController::class, 'index']);
+$router->get('/exercises/create', [ExerciseController::class, 'create']);
+$router->post('/exercises', [ExerciseController::class, 'store']);
+$router->get('/exercises/log', [ExerciseController::class, 'createLog']);
+$router->post('/exercises/log', [ExerciseController::class, 'storeLog']);
+$router->get('/exercise-log', [ExerciseController::class, 'logs']);
+$router->get('/exercise-log/{id}/edit', [ExerciseController::class, 'editLog']);
+$router->post('/exercise-log/{id}/update', [ExerciseController::class, 'updateLog']);
+$router->post('/exercise-log/{id}/delete', [ExerciseController::class, 'deleteLog']);
 
 $router->dispatch($request);
