@@ -1,6 +1,10 @@
 .compact-work {
-    font-weight: 750;
+    font-weight: 780;
     white-space: nowrap;
+}
+
+.compact-log-table td[data-label="Work"] {
+    align-items: center;
 }
 
 .muscle-credit-list {
@@ -15,10 +19,18 @@
     border: 1px solid var(--border);
     border-radius: 1rem;
     background: var(--surface-strong);
+    transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+
+.muscle-credit-row.is-selected {
+    border-color: rgba(39, 51, 33, 0.32);
+    background: #f7fbf4;
+    box-shadow: 0 0 0 3px rgba(39, 51, 33, 0.05);
 }
 
 .muscle-credit-row .checkbox-card {
     padding: 0;
+    min-height: 1.6rem;
     border: 0;
     background: transparent;
 }
@@ -41,8 +53,9 @@
     background: var(--surface);
     color: var(--text);
     font: inherit;
-    font-weight: 800;
+    font-weight: 850;
     cursor: pointer;
+    transition: transform 140ms ease, background 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .segment-button.is-active,
@@ -51,6 +64,10 @@
     border-color: var(--accent);
     background: var(--accent);
     color: #fff;
+}
+
+.segment-button:active {
+    transform: translateY(1px);
 }
 
 .custom-credit {

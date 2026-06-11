@@ -1,9 +1,11 @@
 .flash,
-.error-list {
+.error-list,
+.notice {
     margin-bottom: 1rem;
     padding: 0.85rem 1rem;
     border-radius: 1rem;
     border: 1px solid transparent;
+    box-shadow: var(--shadow-soft);
 }
 
 .flash-success {
@@ -13,13 +15,20 @@
 }
 
 .flash-error,
-.error-list {
+.error-list,
+.notice-error {
     border-color: #edb9b9;
     background: var(--danger-bg);
     color: var(--danger);
 }
 
-.error-list ul {
+.error-list strong,
+.notice strong {
+    font-weight: 850;
+}
+
+.error-list ul,
+.notice ul {
     margin: 0.5rem 0 0;
     padding-left: 1.2rem;
 }

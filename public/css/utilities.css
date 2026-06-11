@@ -2,7 +2,7 @@
     margin: 0 0 0.35rem;
     color: var(--muted);
     font-size: 0.76rem;
-    font-weight: 800;
+    font-weight: 850;
     letter-spacing: 0.11em;
     text-transform: uppercase;
 }
@@ -16,9 +16,10 @@
 }
 
 .big-number {
+    color: var(--accent-strong);
     font-size: 2.15rem;
-    font-weight: 850;
-    letter-spacing: -0.06em;
+    font-weight: 880;
+    letter-spacing: -0.065em;
     line-height: 1;
 }
 
@@ -29,7 +30,7 @@
 }
 
 .status {
-    font-weight: 750;
+    font-weight: 780;
 }
 
 .status.success {
@@ -38,17 +39,21 @@
 
 .tag {
     display: inline-flex;
+    align-items: center;
     width: fit-content;
-    padding: 0.3rem 0.55rem;
+    max-width: 100%;
+    padding: 0.32rem 0.58rem;
+    border: 1px solid rgba(39, 51, 33, 0.08);
     border-radius: 999px;
     background: var(--accent-soft);
     color: var(--accent);
     font-size: 0.85rem;
-    font-weight: 750;
+    font-weight: 780;
 }
 
 .tag.subtle {
     margin-left: 0.35rem;
+    border-color: transparent;
     background: var(--surface-strong);
     color: var(--muted);
 }
@@ -58,14 +63,17 @@
     align-items: center;
     min-height: 1.75rem;
     padding: 0.25rem 0.55rem;
+    border: 1px solid rgba(39, 51, 33, 0.07);
     border-radius: 999px;
     background: var(--surface-strong);
     color: var(--muted);
     font-size: 0.78rem;
-    font-weight: 800;
+    font-weight: 850;
+    white-space: nowrap;
 }
 
 .status-badge.success {
+    border-color: rgba(39, 98, 56, 0.14);
     background: var(--success-bg);
     color: var(--success);
 }

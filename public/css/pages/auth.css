@@ -11,3 +11,15 @@
 .auth-strip form {
     margin: 0;
 }
+
+.page-header + .form-card {
+    max-width: 28rem;
+    margin-inline: auto;
+}
+
+.page-header + .notice,
+.page-header + .error-list {
+    max-width: 28rem;
+    margin-inline: auto;
+    margin-bottom: 1rem;
+}
