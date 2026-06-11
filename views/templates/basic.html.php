@@ -2,6 +2,10 @@
 /** @var string $htmlcontent */
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $flash = (new \App\Shared\Http\Flash())->consume();
+$auth = new \App\Auth\AuthSession();
+$isLoggedIn = $auth->isLoggedIn();
+$authEmail = $auth->email();
+$csrf = \App\Shared\Http\Csrf::make();
 $isActive = static fn (string $prefix): string => $path === $prefix || str_starts_with($path, $prefix . '/') ? ' aria-current="page"' : '';
 ?>
 <!DOCTYPE html>
@@ -16,12 +20,28 @@ $isActive = static fn (string $prefix): string => $path === $prefix || str_start
 <body>
 <header class="site-header">
     <a class="brand" href="/">Gym Tracker</a>
-    <nav class="site-nav" aria-label="Main navigation">
-        <a href="/exercises"<?=$isActive('/exercises')?>>Exercises</a>
-        <a href="/exercise-log"<?=$isActive('/exercise-log')?>>Exercise Log</a>
-        <a href="/goals"<?=$isActive('/goals')?>>Goals</a>
-        <a href="/muscle-groups"<?=$isActive('/muscle-groups')?>>Muscle Groups</a>
-    </nav>
+    <?php if ($isLoggedIn): ?>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="/exercises"<?=$isActive('/exercises')?>>Exercises</a>
+            <a href="/exercise-log"<?=$isActive('/exercise-log')?>>Exercise Log</a>
+            <a href="/goals"<?=$isActive('/goals')?>>Goals</a>
+            <a href="/muscle-groups"<?=$isActive('/muscle-groups')?>>Muscle Groups</a>
+        </nav>
+        <div class="auth-strip">
+            <?php if (is_string($authEmail)): ?>
+                <span><?=htmlspecialchars($authEmail, ENT_QUOTES, 'UTF-8')?></span>
+            <?php endif; ?>
+            <form method="post" action="/logout">
+                <?=$csrf->field()?>
+                <button class="link-button" type="submit">Log out</button>
+            </form>
+        </div>
+    <?php else: ?>
+        <nav class="site-nav" aria-label="Account navigation">
+            <a href="/login"<?=$isActive('/login')?>>Log in</a>
+            <a href="/register"<?=$isActive('/register')?>>Register</a>
+        </nav>
+    <?php endif; ?>
 </header>
 
 <main class="page-shell">

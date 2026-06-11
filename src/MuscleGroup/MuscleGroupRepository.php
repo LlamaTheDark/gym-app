@@ -5,29 +5,38 @@ declare(strict_types=1);
 namespace App\MuscleGroup;
 
 use PDO;
+use RuntimeException;
 
 final class MuscleGroupRepository {
-    public function __construct(private PDO $pdo) {}
+    public function __construct(
+        private PDO $pdo,
+        private ?int $userId = null,
+    ) {}
 
     /** @return array<int, array<string, mixed>> */
     public function all(): array {
-        $stmt = $this->pdo->query('SELECT id, name, weekly_goal FROM muscle_groups ORDER BY name');
+        $stmt = $this->pdo->prepare('SELECT id, name, weekly_goal FROM muscle_groups WHERE user_id = :user_id ORDER BY name');
+        $stmt->execute(['user_id' => $this->requireUserId()]);
         return $stmt->fetchAll();
     }
 
     /** @return ?array<string, mixed> */
     public function find(int $id): ?array {
-        $stmt = $this->pdo->prepare('SELECT id, name, weekly_goal FROM muscle_groups WHERE id = :id');
-        $stmt->execute(['id' => $id]);
+        $stmt = $this->pdo->prepare('SELECT id, name, weekly_goal FROM muscle_groups WHERE id = :id AND user_id = :user_id');
+        $stmt->execute([
+            'id' => $id,
+            'user_id' => $this->requireUserId(),
+        ]);
         $row = $stmt->fetch();
         return $row ?: null;
     }
 
     public function create(string $name, int $weeklyGoal): void {
-        $stmt = $this->pdo->prepare('INSERT INTO muscle_groups (name, weekly_goal) VALUES (:name, :weekly_goal)');
+        $stmt = $this->pdo->prepare('INSERT INTO muscle_groups (name, weekly_goal, user_id) VALUES (:name, :weekly_goal, :user_id)');
         $stmt->execute([
             'name' => $name,
             'weekly_goal' => $weeklyGoal,
+            'user_id' => $this->requireUserId(),
         ]);
     }
 
@@ -37,33 +46,48 @@ final class MuscleGroupRepository {
             SET name = :name,
                 weekly_goal = :weekly_goal
             WHERE id = :id
+              AND user_id = :user_id
         SQL);
         $stmt->execute([
             'id' => $id,
             'name' => $name,
             'weekly_goal' => $weeklyGoal,
+            'user_id' => $this->requireUserId(),
         ]);
     }
 
     /** @return array<int, array<string, mixed>> */
     public function weeklyProgress(): array {
-        $stmt = $this->pdo->query(<<<'SQL'
+        $stmt = $this->pdo->prepare(<<<'SQL'
             SELECT
                 mg.id,
                 mg.name,
                 mg.weekly_goal,
                 COALESCE(SUM(el.sets * gw.set_credit), 0)::numeric(10,2) AS sets_completed
             FROM muscle_groups mg
-            LEFT JOIN groups_worked gw ON gw.muscle_group_id = mg.id
+            LEFT JOIN groups_worked gw
+                ON gw.muscle_group_id = mg.id
+                AND gw.user_id = :user_id
             LEFT JOIN exercise_log el
                 ON el.exercise_id = gw.exercise_id
+                AND el.user_id = :user_id
                 AND el.exercise_time >= date_trunc('week', now())
                 AND el.exercise_time < date_trunc('week', now()) + interval '1 week'
                 AND el.counts_toward_goals = TRUE
+            WHERE mg.user_id = :user_id
             GROUP BY mg.id, mg.name, mg.weekly_goal
             ORDER BY mg.name
         SQL);
+        $stmt->execute(['user_id' => $this->requireUserId()]);
 
         return $stmt->fetchAll();
+    }
+
+    private function requireUserId(): int {
+        if ($this->userId === null) {
+            throw new RuntimeException('MuscleGroupRepository requires an authenticated user id.');
+        }
+
+        return $this->userId;
     }
 }

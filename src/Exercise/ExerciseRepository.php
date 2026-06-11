@@ -5,20 +5,25 @@ declare(strict_types=1);
 namespace App\Exercise;
 
 use PDO;
+use RuntimeException;
 use Throwable;
 
 final class ExerciseRepository {
-    public function __construct(private PDO $pdo) {}
+    public function __construct(
+        private PDO $pdo,
+        private ?int $userId = null,
+    ) {}
 
     /** @return array<int, array<string, mixed>> */
     public function all(): array {
-        $stmt = $this->pdo->query('SELECT id, name FROM exercises ORDER BY name');
+        $stmt = $this->pdo->prepare('SELECT id, name FROM exercises WHERE user_id = :user_id ORDER BY name');
+        $stmt->execute(['user_id' => $this->requireUserId()]);
         return $stmt->fetchAll();
     }
 
     /** @return array<int, array<string, mixed>> */
     public function allWithMuscleGroups(): array {
-        $stmt = $this->pdo->query(<<<'SQL'
+        $stmt = $this->pdo->prepare(<<<'SQL'
             SELECT
                 e.id,
                 e.name,
@@ -35,19 +40,28 @@ final class ExerciseRepository {
                 ) AS muscle_groups,
                 COUNT(mg.id) AS muscle_group_count
             FROM exercises e
-            LEFT JOIN groups_worked gw ON gw.exercise_id = e.id
-            LEFT JOIN muscle_groups mg ON mg.id = gw.muscle_group_id
+            LEFT JOIN groups_worked gw
+                ON gw.exercise_id = e.id
+                AND gw.user_id = :user_id
+            LEFT JOIN muscle_groups mg
+                ON mg.id = gw.muscle_group_id
+                AND mg.user_id = :user_id
+            WHERE e.user_id = :user_id
             GROUP BY e.id, e.name
             ORDER BY e.name
         SQL);
+        $stmt->execute(['user_id' => $this->requireUserId()]);
 
         return $stmt->fetchAll();
     }
 
     /** @return ?array<string, mixed> */
     public function find(int $id): ?array {
-        $stmt = $this->pdo->prepare('SELECT id, name FROM exercises WHERE id = :id');
-        $stmt->execute(['id' => $id]);
+        $stmt = $this->pdo->prepare('SELECT id, name FROM exercises WHERE id = :id AND user_id = :user_id');
+        $stmt->execute([
+            'id' => $id,
+            'user_id' => $this->requireUserId(),
+        ]);
         $exercise = $stmt->fetch();
 
         return $exercise === false ? null : $exercise;
@@ -59,8 +73,12 @@ final class ExerciseRepository {
             SELECT muscle_group_id, trim(to_char(set_credit, 'FM999999990.##')) AS set_credit
             FROM groups_worked
             WHERE exercise_id = :exercise_id
+              AND user_id = :user_id
         SQL);
-        $stmt->execute(['exercise_id' => $exerciseId]);
+        $stmt->execute([
+            'exercise_id' => $exerciseId,
+            'user_id' => $this->requireUserId(),
+        ]);
 
         $credits = [];
         foreach ($stmt->fetchAll() as $row) {
@@ -71,38 +89,48 @@ final class ExerciseRepository {
     }
 
     public function create(string $name): int {
-        $stmt = $this->pdo->prepare('INSERT INTO exercises (name) VALUES (:name) RETURNING id');
-        $stmt->execute(['name' => $name]);
+        $stmt = $this->pdo->prepare('INSERT INTO exercises (name, user_id) VALUES (:name, :user_id) RETURNING id');
+        $stmt->execute([
+            'name' => $name,
+            'user_id' => $this->requireUserId(),
+        ]);
         return (int) $stmt->fetchColumn();
     }
 
     public function update(int $id, string $name): void {
-        $stmt = $this->pdo->prepare('UPDATE exercises SET name = :name WHERE id = :id');
+        $stmt = $this->pdo->prepare('UPDATE exercises SET name = :name WHERE id = :id AND user_id = :user_id');
         $stmt->execute([
             'id' => $id,
             'name' => $name,
+            'user_id' => $this->requireUserId(),
         ]);
     }
 
     /** @param array<int, float> $muscleGroupCredits */
     public function syncMuscleGroups(int $exerciseId, array $muscleGroupCredits): void {
+        $userId = $this->requireUserId();
         $this->pdo->beginTransaction();
 
         try {
-            $this->pdo->prepare('DELETE FROM groups_worked WHERE exercise_id = :exercise_id')
-                ->execute(['exercise_id' => $exerciseId]);
+            $this->pdo->prepare('DELETE FROM groups_worked WHERE exercise_id = :exercise_id AND user_id = :user_id')
+                ->execute([
+                    'exercise_id' => $exerciseId,
+                    'user_id' => $userId,
+                ]);
 
             $stmt = $this->pdo->prepare(<<<'SQL'
-                INSERT INTO groups_worked (exercise_id, muscle_group_id, set_credit)
-                VALUES (:exercise_id, :muscle_group_id, :set_credit)
+                INSERT INTO groups_worked (exercise_id, muscle_group_id, user_id, set_credit)
+                VALUES (:exercise_id, :muscle_group_id, :user_id, :set_credit)
                 ON CONFLICT (exercise_id, muscle_group_id) DO UPDATE
-                SET set_credit = EXCLUDED.set_credit
+                SET set_credit = EXCLUDED.set_credit,
+                    user_id = EXCLUDED.user_id
             SQL);
 
             foreach ($muscleGroupCredits as $muscleGroupId => $setCredit) {
                 $stmt->execute([
                     'exercise_id' => $exerciseId,
                     'muscle_group_id' => $muscleGroupId,
+                    'user_id' => $userId,
                     'set_credit' => $setCredit,
                 ]);
             }
@@ -114,7 +142,6 @@ final class ExerciseRepository {
         }
     }
 
-
     /** @param string[] $supportedRpes @return array<int, array<string, mixed>> */
     public function recentEstimatableLogsForExercise(int $exerciseId, array $supportedRpes, int $limit = 5): array {
         if ($supportedRpes === []) {
@@ -124,6 +151,7 @@ final class ExerciseRepository {
         $rpePlaceholders = [];
         $params = [
             'exercise_id' => $exerciseId,
+            'user_id' => $this->requireUserId(),
             'limit' => $limit,
         ];
 
@@ -145,6 +173,7 @@ final class ExerciseRepository {
                     rpe
                 FROM exercise_log
                 WHERE exercise_id = :exercise_id
+                  AND user_id = :user_id
                 ORDER BY exercise_time DESC, id DESC
                 LIMIT :limit
             )
@@ -158,7 +187,9 @@ final class ExerciseRepository {
                 el.weight,
                 el.rpe
             FROM recent_logs el
-            JOIN exercises e ON e.id = el.exercise_id
+            JOIN exercises e
+                ON e.id = el.exercise_id
+                AND e.user_id = :user_id
             WHERE el.weight IS NOT NULL
               AND el.weight > 0
               AND el.reps IS NOT NULL
@@ -170,7 +201,7 @@ final class ExerciseRepository {
         SQL, implode(', ', $rpePlaceholders)));
 
         foreach ($params as $key => $value) {
-            $stmt->bindValue(':' . $key, $value, $key === 'limit' || $key === 'exercise_id' ? PDO::PARAM_INT : PDO::PARAM_STR);
+            $stmt->bindValue(':' . $key, $value, in_array($key, ['limit', 'exercise_id', 'user_id'], true) ? PDO::PARAM_INT : PDO::PARAM_STR);
         }
 
         $stmt->execute();
@@ -178,19 +209,25 @@ final class ExerciseRepository {
     }
 
     public function exists(int $id): bool {
-        $stmt = $this->pdo->prepare('SELECT EXISTS(SELECT 1 FROM exercises WHERE id = :id)');
-        $stmt->execute(['id' => $id]);
+        $stmt = $this->pdo->prepare('SELECT EXISTS(SELECT 1 FROM exercises WHERE id = :id AND user_id = :user_id)');
+        $stmt->execute([
+            'id' => $id,
+            'user_id' => $this->requireUserId(),
+        ]);
         return (bool) $stmt->fetchColumn();
     }
 
     /** @param array{exercise_id:int, exercise_time:string, sets:int, reps:int, weight:?float, rpe:?float, note:?string, counts_toward_goals:string} $data */
     public function addLog(array $data): void {
         $stmt = $this->pdo->prepare(<<<'SQL'
-            INSERT INTO exercise_log (exercise_id, exercise_time, sets, reps, weight, rpe, note, counts_toward_goals)
-            VALUES (:exercise_id, :exercise_time, :sets, :reps, :weight, :rpe, :note, :counts_toward_goals)
+            INSERT INTO exercise_log (exercise_id, user_id, exercise_time, sets, reps, weight, rpe, note, counts_toward_goals)
+            VALUES (:exercise_id, :user_id, :exercise_time, :sets, :reps, :weight, :rpe, :note, :counts_toward_goals)
         SQL);
 
-        $stmt->execute($data);
+        $stmt->execute([
+            ...$data,
+            'user_id' => $this->requireUserId(),
+        ]);
     }
 
     /** @return ?array<string, mixed> */
@@ -209,11 +246,17 @@ final class ExerciseRepository {
                 el.note,
                 el.counts_toward_goals
             FROM exercise_log el
-            JOIN exercises e ON e.id = el.exercise_id
+            JOIN exercises e
+                ON e.id = el.exercise_id
+                AND e.user_id = :user_id
             WHERE el.id = :id
+              AND el.user_id = :user_id
         SQL);
 
-        $stmt->execute(['id' => $id]);
+        $stmt->execute([
+            'id' => $id,
+            'user_id' => $this->requireUserId(),
+        ]);
         $log = $stmt->fetch();
 
         return $log === false ? null : $log;
@@ -233,22 +276,27 @@ final class ExerciseRepository {
                 note = :note,
                 counts_toward_goals = :counts_toward_goals
             WHERE id = :id
+              AND user_id = :user_id
         SQL);
 
         $stmt->execute([
             ...$data,
             'id' => $id,
+            'user_id' => $this->requireUserId(),
         ]);
     }
 
     public function deleteLog(int $id): void {
-        $stmt = $this->pdo->prepare('DELETE FROM exercise_log WHERE id = :id');
-        $stmt->execute(['id' => $id]);
+        $stmt = $this->pdo->prepare('DELETE FROM exercise_log WHERE id = :id AND user_id = :user_id');
+        $stmt->execute([
+            'id' => $id,
+            'user_id' => $this->requireUserId(),
+        ]);
     }
 
     /** @return array<int, array<string, mixed>> */
     public function logs(): array {
-        $stmt = $this->pdo->query(<<<'SQL'
+        $stmt = $this->pdo->prepare(<<<'SQL'
             SELECT
                 el.id,
                 el.exercise_id,
@@ -262,10 +310,22 @@ final class ExerciseRepository {
                 el.note,
                 el.counts_toward_goals
             FROM exercise_log el
-            JOIN exercises e ON e.id = el.exercise_id
+            JOIN exercises e
+                ON e.id = el.exercise_id
+                AND e.user_id = :user_id
+            WHERE el.user_id = :user_id
             ORDER BY el.exercise_time DESC, el.id DESC
         SQL);
+        $stmt->execute(['user_id' => $this->requireUserId()]);
 
         return $stmt->fetchAll();
+    }
+
+    private function requireUserId(): int {
+        if ($this->userId === null) {
+            throw new RuntimeException('ExerciseRepository requires an authenticated user id.');
+        }
+
+        return $this->userId;
     }
 }

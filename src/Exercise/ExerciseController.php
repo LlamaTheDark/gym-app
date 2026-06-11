@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exercise;
 
+use App\Auth\AuthSession;
 use App\MuscleGroup\MuscleGroupRepository;
 use App\Shared\Database\Database;
 use App\Shared\Http\Csrf;
@@ -22,11 +23,12 @@ final class ExerciseController {
 
     public function __construct() {
         $pdo = Database::pdo();
+        $userId = (new AuthSession())->requireUserId();
 
         $this->renderer = new Renderer();
         $this->service = new ExerciseService(
-            new ExerciseRepository($pdo),
-            new MuscleGroupRepository($pdo),
+            new ExerciseRepository($pdo, $userId),
+            new MuscleGroupRepository($pdo, $userId),
         );
         $this->csrf = Csrf::make();
         $this->flash = new Flash();

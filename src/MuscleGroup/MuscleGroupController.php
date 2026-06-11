@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\MuscleGroup;
 
+use App\Auth\AuthSession;
 use App\Shared\Database\Database;
 use App\Shared\Http\Csrf;
 use App\Shared\Http\Flash;
@@ -21,7 +22,7 @@ final class MuscleGroupController {
     public function __construct() {
         $this->renderer = new Renderer();
         $this->service = new MuscleGroupService(
-            new MuscleGroupRepository(Database::pdo()),
+            new MuscleGroupRepository(Database::pdo(), (new AuthSession())->requireUserId()),
         );
         $this->csrf = Csrf::make();
         $this->flash = new Flash();

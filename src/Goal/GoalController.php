@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Goal;
 
+use App\Auth\AuthSession;
 use App\Exercise\ExerciseRepository;
 use App\Shared\Database\Database;
 use App\Shared\Http\Csrf;
@@ -21,11 +22,12 @@ final class GoalController {
 
     public function __construct() {
         $pdo = Database::pdo();
+        $userId = (new AuthSession())->requireUserId();
 
         $this->renderer = new Renderer();
         $this->service = new GoalService(
-            new GoalRepository($pdo),
-            new ExerciseRepository($pdo),
+            new GoalRepository($pdo, $userId),
+            new ExerciseRepository($pdo, $userId),
         );
         $this->csrf = Csrf::make();
         $this->flash = new Flash();

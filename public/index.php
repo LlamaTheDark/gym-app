@@ -16,6 +16,8 @@ require_once __DIR__ . '/../src/Shared/Support/functions.php';
 require_once __DIR__ . '/../bootstrap/session.php';
 require_once __DIR__ . '/../bootstrap/autoload.php';
 
+use App\Auth\AuthController;
+use App\Auth\AuthMiddleware;
 use App\Exercise\ExerciseController;
 use App\Goal\GoalController;
 use App\Home\HomeController;
@@ -25,39 +27,46 @@ use App\Shared\Http\Router;
 
 $request = Request::capture();
 $router = new Router();
+$auth = [[AuthMiddleware::class, 'requireAuth']];
 
-$router->get('/', [HomeController::class, 'getHome']);
+$router->get('/login', [AuthController::class, 'loginForm']);
+$router->post('/login', [AuthController::class, 'login']);
+$router->get('/register', [AuthController::class, 'registerForm']);
+$router->post('/register', [AuthController::class, 'register']);
+$router->post('/logout', [AuthController::class, 'logout'], $auth);
 
-$router->get('/exercises', [ExerciseController::class, 'index']);
-$router->get('/exercises/create', [ExerciseController::class, 'create']);
-$router->post('/exercises', [ExerciseController::class, 'store']);
-$router->get('/exercises/{id}/edit', [ExerciseController::class, 'edit']);
-$router->post('/exercises/{id}/update', [ExerciseController::class, 'update']);
-$router->get('/exercises/log', [ExerciseController::class, 'createLog']);
-$router->post('/exercises/log', [ExerciseController::class, 'storeLog']);
-$router->get('/exercise-log', [ExerciseController::class, 'logs']);
-$router->get('/exercise-log/{id}/edit', [ExerciseController::class, 'editLog']);
-$router->post('/exercise-log/{id}/update', [ExerciseController::class, 'updateLog']);
-$router->post('/exercise-log/{id}/delete', [ExerciseController::class, 'deleteLog']);
+$router->get('/', [HomeController::class, 'getHome'], $auth);
 
-$router->get('/goals', [GoalController::class, 'index']);
-$router->get('/goals/create', [GoalController::class, 'create']);
-$router->post('/goals', [GoalController::class, 'store']);
-$router->get('/goals/log', [GoalController::class, 'logs']);
-$router->get('/goals/{id}/edit', [GoalController::class, 'editDetails']);
-$router->post('/goals/{id}/edit', [GoalController::class, 'updateDetails']);
-$router->get('/goals/{id}/update', [GoalController::class, 'editProgress']);
-$router->post('/goals/{id}/update', [GoalController::class, 'updateProgress']);
-$router->post('/goals/{id}/archive', [GoalController::class, 'archive']);
-$router->post('/goals/{id}/unarchive', [GoalController::class, 'unarchive']);
-$router->post('/goals/{id}/retire', [GoalController::class, 'retire']);
-$router->post('/goals/{id}/unretire', [GoalController::class, 'unretire']);
-$router->post('/goals/{id}/delete', [GoalController::class, 'delete']);
+$router->get('/exercises', [ExerciseController::class, 'index'], $auth);
+$router->get('/exercises/create', [ExerciseController::class, 'create'], $auth);
+$router->post('/exercises', [ExerciseController::class, 'store'], $auth);
+$router->get('/exercises/{id}/edit', [ExerciseController::class, 'edit'], $auth);
+$router->post('/exercises/{id}/update', [ExerciseController::class, 'update'], $auth);
+$router->get('/exercises/log', [ExerciseController::class, 'createLog'], $auth);
+$router->post('/exercises/log', [ExerciseController::class, 'storeLog'], $auth);
+$router->get('/exercise-log', [ExerciseController::class, 'logs'], $auth);
+$router->get('/exercise-log/{id}/edit', [ExerciseController::class, 'editLog'], $auth);
+$router->post('/exercise-log/{id}/update', [ExerciseController::class, 'updateLog'], $auth);
+$router->post('/exercise-log/{id}/delete', [ExerciseController::class, 'deleteLog'], $auth);
 
-$router->get(['/muscle-groups', '/muscle-groups/progress'], [MuscleGroupController::class, 'progress']);
-$router->get('/muscle-groups/create', [MuscleGroupController::class, 'create']);
-$router->post('/muscle-groups', [MuscleGroupController::class, 'store']);
-$router->get('/muscle-groups/{id}/update', [MuscleGroupController::class, 'edit']);
-$router->post('/muscle-groups/{id}/update', [MuscleGroupController::class, 'update']);
+$router->get('/goals', [GoalController::class, 'index'], $auth);
+$router->get('/goals/create', [GoalController::class, 'create'], $auth);
+$router->post('/goals', [GoalController::class, 'store'], $auth);
+$router->get('/goals/log', [GoalController::class, 'logs'], $auth);
+$router->get('/goals/{id}/edit', [GoalController::class, 'editDetails'], $auth);
+$router->post('/goals/{id}/edit', [GoalController::class, 'updateDetails'], $auth);
+$router->get('/goals/{id}/update', [GoalController::class, 'editProgress'], $auth);
+$router->post('/goals/{id}/update', [GoalController::class, 'updateProgress'], $auth);
+$router->post('/goals/{id}/archive', [GoalController::class, 'archive'], $auth);
+$router->post('/goals/{id}/unarchive', [GoalController::class, 'unarchive'], $auth);
+$router->post('/goals/{id}/retire', [GoalController::class, 'retire'], $auth);
+$router->post('/goals/{id}/unretire', [GoalController::class, 'unretire'], $auth);
+$router->post('/goals/{id}/delete', [GoalController::class, 'delete'], $auth);
+
+$router->get(['/muscle-groups', '/muscle-groups/progress'], [MuscleGroupController::class, 'progress'], $auth);
+$router->get('/muscle-groups/create', [MuscleGroupController::class, 'create'], $auth);
+$router->post('/muscle-groups', [MuscleGroupController::class, 'store'], $auth);
+$router->get('/muscle-groups/{id}/update', [MuscleGroupController::class, 'edit'], $auth);
+$router->post('/muscle-groups/{id}/update', [MuscleGroupController::class, 'update'], $auth);
 
 $router->dispatch($request);

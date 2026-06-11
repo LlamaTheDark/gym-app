@@ -871,3 +871,43 @@ button.goal-primary-button {
         white-space: normal;
     }
 }
+
+.auth-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.auth-strip form {
+    margin: 0;
+}
+
+.link-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2rem;
+    padding: 0.25rem 0.55rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.link-button:hover,
+.link-button:focus-visible {
+    background: var(--accent-soft);
+}
+
+.form-help {
+    margin: 0;
+    color: var(--muted);
+    text-align: center;
+}
