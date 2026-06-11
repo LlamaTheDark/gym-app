@@ -1,0 +1,11 @@
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: end;
+    margin-bottom: 1rem;
+}
+
+.filter-bar label {
+    flex: 1 1 14rem;
+}

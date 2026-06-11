@@ -1,0 +1,66 @@
+.responsive-table {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.8rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+}
+
+tr:last-child td {
+    border-bottom: 0;
+}
+
+@media (max-width: 700px) {
+    .responsive-table table,
+    .responsive-table thead,
+    .responsive-table tbody,
+    .responsive-table th,
+    .responsive-table td,
+    .responsive-table tr {
+        display: block;
+    }
+
+    .responsive-table thead {
+        display: none;
+    }
+
+    .responsive-table tr {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .responsive-table tr:last-child {
+        border-bottom: 0;
+    }
+
+    .responsive-table td {
+        display: grid;
+        grid-template-columns: minmax(7rem, 42%) 1fr;
+        gap: 0.75rem;
+        padding: 0.35rem 0;
+        border: 0;
+    }
+
+    .responsive-table td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-weight: 800;
+    }
+}

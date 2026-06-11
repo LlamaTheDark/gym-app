@@ -1,0 +1,95 @@
+.goal-actions {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 1rem;
+}
+
+.goal-actions form {
+    margin: 0;
+}
+
+.goal-main-actions {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.goal-primary-button,
+button.goal-primary-button {
+    width: 100%;
+    border-radius: 0.65rem;
+}
+
+.goal-icon-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.estimate-picker {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface-strong);
+}
+
+.estimate-picker p {
+    margin: 0.25rem 0 0;
+}
+
+.estimate-options {
+    display: grid;
+    gap: 0.55rem;
+}
+
+.estimate-option {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    width: 100%;
+    min-height: 3.2rem;
+    padding: 0.72rem;
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.estimate-option.is-active,
+.estimate-option:hover,
+.estimate-option:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.estimate-option-main {
+    display: grid;
+    gap: 0.1rem;
+}
+
+.estimate-option-main span {
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.estimate-option-result {
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+@media (max-width: 460px) {
+    .estimate-option {
+        grid-template-columns: 1fr;
+    }
+
+    .estimate-option-result {
+        white-space: normal;
+    }
+}

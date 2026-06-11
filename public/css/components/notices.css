@@ -1,0 +1,25 @@
+.flash,
+.error-list {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 1rem;
+    border: 1px solid transparent;
+}
+
+.flash-success {
+    border-color: #b8e8c4;
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.flash-error,
+.error-list {
+    border-color: #edb9b9;
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.error-list ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.2rem;
+}

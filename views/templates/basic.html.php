@@ -14,7 +14,19 @@ $isActive = static fn (string $prefix): string => $path === $prefix || str_start
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Gym Tracker</title>
-    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components/buttons.css">
+    <link rel="stylesheet" href="/css/components/forms.css">
+    <link rel="stylesheet" href="/css/components/cards.css">
+    <link rel="stylesheet" href="/css/components/tables.css">
+    <link rel="stylesheet" href="/css/components/filters.css">
+    <link rel="stylesheet" href="/css/components/notices.css">
+    <link rel="stylesheet" href="/css/pages/auth.css">
+    <link rel="stylesheet" href="/css/pages/exercises.css">
+    <link rel="stylesheet" href="/css/pages/goals.css">
+    <link rel="stylesheet" href="/css/pages/muscle-groups.css">
+    <link rel="stylesheet" href="/css/utilities.css">
     <script src="/js/app.js" defer></script>
 </head>
 <body>
