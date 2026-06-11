@@ -44,8 +44,15 @@ $router->get('/goals', [GoalController::class, 'index']);
 $router->get('/goals/create', [GoalController::class, 'create']);
 $router->post('/goals', [GoalController::class, 'store']);
 $router->get('/goals/log', [GoalController::class, 'logs']);
-$router->get('/goals/{id}/update', [GoalController::class, 'edit']);
-$router->post('/goals/{id}/update', [GoalController::class, 'update']);
+$router->get('/goals/{id}/edit', [GoalController::class, 'editDetails']);
+$router->post('/goals/{id}/edit', [GoalController::class, 'updateDetails']);
+$router->get('/goals/{id}/update', [GoalController::class, 'editProgress']);
+$router->post('/goals/{id}/update', [GoalController::class, 'updateProgress']);
+$router->post('/goals/{id}/archive', [GoalController::class, 'archive']);
+$router->post('/goals/{id}/unarchive', [GoalController::class, 'unarchive']);
+$router->post('/goals/{id}/retire', [GoalController::class, 'retire']);
+$router->post('/goals/{id}/unretire', [GoalController::class, 'unretire']);
+$router->post('/goals/{id}/delete', [GoalController::class, 'delete']);
 
 $router->get(['/muscle-groups', '/muscle-groups/progress'], [MuscleGroupController::class, 'progress']);
 $router->get('/muscle-groups/create', [MuscleGroupController::class, 'create']);

@@ -32,8 +32,14 @@ final class GoalController {
     }
 
     public function index(Request $request): void {
+        $data = $this->service->listGoals(
+            (string) $request->input('status', 'active'),
+            (string) $request->input('sort', 'updated'),
+        );
+
         $this->renderer->render('goals/view-goals', [
-            'goals' => $this->service->listGoals(),
+            ...$data,
+            'csrf' => $this->csrf,
         ]);
     }
 
@@ -63,10 +69,51 @@ final class GoalController {
         }
     }
 
-    public function edit(Request $request, string $id): void {
-        $goal = $this->service->findGoal((int) $id);
-        if ($goal === null) {
-            Response::abort(404, 'Goal not found');
+    public function editDetails(Request $request, string $id): void {
+        $goal = $this->goalOr404((int) $id);
+        if (!$goal['is_active']) {
+            $this->flash->error('Archived or retired goals cannot be edited.');
+            Response::redirect('/goals?status=' . urlencode((string) $goal['status']));
+        }
+
+        $this->renderer->render('goals/edit-goal', [
+            ...$this->service->formData(),
+            'goal' => $goal,
+            'csrf' => $this->csrf,
+            'old' => [],
+            'errors' => [],
+        ]);
+    }
+
+    public function updateDetails(Request $request, string $id): void {
+        $this->csrf->requireValid($request);
+        $goal = $this->goalOr404((int) $id);
+
+        try {
+            $this->service->updateDetails((int) $id, $request->post);
+            $this->flash->success('Goal updated.');
+            Response::redirect('/goals');
+        } catch (ValidationException $e) {
+            if (!$goal['is_active']) {
+                $this->flash->error($e->errors[0] ?? 'Archived or retired goals cannot be edited.');
+                Response::redirect('/goals?status=' . urlencode((string) $goal['status']));
+            }
+
+            $this->renderer->render('goals/edit-goal', [
+                ...$this->service->formData(),
+                'goal' => $goal,
+                'csrf' => $this->csrf,
+                'old' => $request->post,
+                'errors' => $e->errors,
+            ]);
+        }
+    }
+
+    public function editProgress(Request $request, string $id): void {
+        $goal = $this->goalOr404((int) $id);
+        if (!$goal['is_active']) {
+            $this->flash->error('Archived or retired goals cannot receive new progress logs.');
+            Response::redirect('/goals?status=' . urlencode((string) $goal['status']));
         }
 
         $this->renderer->render('goals/update-goal', [
@@ -77,18 +124,20 @@ final class GoalController {
         ]);
     }
 
-    public function update(Request $request, string $id): void {
+    public function updateProgress(Request $request, string $id): void {
         $this->csrf->requireValid($request);
-        $goal = $this->service->findGoal((int) $id);
-        if ($goal === null) {
-            Response::abort(404, 'Goal not found');
-        }
+        $goal = $this->goalOr404((int) $id);
 
         try {
             $this->service->updateProgress((int) $id, $request->post['new_value'] ?? null);
             $this->flash->success('Goal progress updated.');
             Response::redirect('/goals');
         } catch (ValidationException $e) {
+            if (!$goal['is_active']) {
+                $this->flash->error($e->errors[0] ?? 'Archived or retired goals cannot receive new progress logs.');
+                Response::redirect('/goals?status=' . urlencode((string) $goal['status']));
+            }
+
             $this->renderer->render('goals/update-goal', [
                 'goal' => $goal,
                 'csrf' => $this->csrf,
@@ -98,6 +147,26 @@ final class GoalController {
         }
     }
 
+    public function archive(Request $request, string $id): void {
+        $this->runStatusAction($request, (int) $id, fn () => $this->service->archiveGoal((int) $id), 'Goal archived.');
+    }
+
+    public function unarchive(Request $request, string $id): void {
+        $this->runStatusAction($request, (int) $id, fn () => $this->service->unarchiveGoal((int) $id), 'Goal restored.');
+    }
+
+    public function retire(Request $request, string $id): void {
+        $this->runStatusAction($request, (int) $id, fn () => $this->service->retireGoal((int) $id), 'Goal retired.');
+    }
+
+    public function unretire(Request $request, string $id): void {
+        $this->runStatusAction($request, (int) $id, fn () => $this->service->unretireGoal((int) $id), 'Goal restored.');
+    }
+
+    public function delete(Request $request, string $id): void {
+        $this->runStatusAction($request, (int) $id, fn () => $this->service->deleteGoal((int) $id), 'Goal deleted.');
+    }
+
     public function logs(Request $request): void {
         $groupBy = (string) $request->input('group', 'goal');
 
@@ -105,5 +174,30 @@ final class GoalController {
             'groupBy' => $groupBy,
             'groups' => $this->service->groupedLogs($groupBy),
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function goalOr404(int $id): array {
+        $goal = $this->service->findGoal($id);
+        if ($goal === null) {
+            Response::abort(404, 'Goal not found');
+        }
+
+        return $goal;
+    }
+
+    private function runStatusAction(Request $request, int $id, callable $action, string $successMessage): void {
+        $this->csrf->requireValid($request);
+
+        try {
+            $action();
+            $this->flash->success($successMessage);
+        } catch (ValidationException $e) {
+            $this->flash->error($e->errors[0] ?? 'Goal action failed.');
+        }
+
+        $goal = $this->service->findGoal($id);
+        $status = $goal['status'] ?? (string) $request->input('status', 'active');
+        Response::redirect('/goals?status=' . urlencode((string) $status));
     }
 }

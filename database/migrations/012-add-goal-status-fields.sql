@@ -1,0 +1,7 @@
+ALTER TABLE goals
+ADD COLUMN archived_at TIMESTAMPTZ DEFAULT NULL,
+ADD COLUMN retired_at TIMESTAMPTZ DEFAULT NULL;
+
+ALTER TABLE goals
+ADD CONSTRAINT goals_one_terminal_status
+CHECK (archived_at IS NULL OR retired_at IS NULL);

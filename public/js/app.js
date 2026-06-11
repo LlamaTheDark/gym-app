@@ -65,4 +65,13 @@
             row.classList.toggle('is-selected', checkbox.checked);
         });
     });
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            const message = form.dataset.confirm || 'Are you sure?';
+            if (!window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    });
+
 })();
