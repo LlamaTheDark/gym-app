@@ -17,6 +17,7 @@ require_once __DIR__ . '/../bootstrap/session.php';
 require_once __DIR__ . '/../bootstrap/autoload.php';
 
 use App\Exercise\ExerciseController;
+use App\Goal\GoalController;
 use App\Home\HomeController;
 use App\MuscleGroup\MuscleGroupController;
 use App\Shared\Http\Request;
@@ -36,6 +37,13 @@ $router->get('/exercise-log', [ExerciseController::class, 'logs']);
 $router->get('/exercise-log/{id}/edit', [ExerciseController::class, 'editLog']);
 $router->post('/exercise-log/{id}/update', [ExerciseController::class, 'updateLog']);
 $router->post('/exercise-log/{id}/delete', [ExerciseController::class, 'deleteLog']);
+
+$router->get('/goals', [GoalController::class, 'index']);
+$router->get('/goals/create', [GoalController::class, 'create']);
+$router->post('/goals', [GoalController::class, 'store']);
+$router->get('/goals/log', [GoalController::class, 'logs']);
+$router->get('/goals/{id}/update', [GoalController::class, 'edit']);
+$router->post('/goals/{id}/update', [GoalController::class, 'update']);
 
 $router->get(['/muscle-groups', '/muscle-groups/progress'], [MuscleGroupController::class, 'progress']);
 $router->get('/muscle-groups/create', [MuscleGroupController::class, 'create']);
