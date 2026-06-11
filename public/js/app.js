@@ -65,6 +65,21 @@
             row.classList.toggle('is-selected', checkbox.checked);
         });
     });
+
+    document.querySelectorAll('[data-goal-estimate-option]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const input = document.querySelector('[data-goal-current-value]');
+            const value = button.dataset.goalEstimateValue;
+
+            if (!input || !value) return;
+
+            input.value = value;
+            document.querySelectorAll('[data-goal-estimate-option]').forEach((option) => {
+                option.classList.toggle('is-active', option === button);
+            });
+        });
+    });
+
     document.querySelectorAll('form[data-confirm]').forEach((form) => {
         form.addEventListener('submit', (event) => {
             const message = form.dataset.confirm || 'Are you sure?';

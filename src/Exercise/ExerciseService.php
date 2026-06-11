@@ -179,7 +179,7 @@ final class ExerciseService {
         $sets = (int) ($input['sets'] ?? 0);
         $reps = (int) ($input['reps'] ?? 0);
         $weight = $this->optionalFloat($input['weight'] ?? null);
-        $rpe = $this->optionalInt($input['rpe'] ?? null);
+        $rpe = $this->optionalFloat($input['rpe'] ?? null);
         $note = trim((string) ($input['note'] ?? ''));
         $exerciseTime = trim((string) ($input['exercise_time'] ?? ''));
         $countsTowardGoals = $this->booleanInput($input['counts_toward_goals'] ?? true);
@@ -197,8 +197,8 @@ final class ExerciseService {
         if ($weight !== null && $weight < 0) {
             $errors[] = 'Weight cannot be negative.';
         }
-        if ($rpe !== null && ($rpe < 1 || $rpe > 10)) {
-            $errors[] = 'RPE must be between 1 and 10.';
+        if ($rpe !== null && ($rpe < 1 || $rpe > 10 || fmod($rpe * 2, 1.0) !== 0.0)) {
+            $errors[] = 'RPE must be between 1 and 10 in 0.5 increments.';
         }
         if (strlen($note) > 255) {
             $errors[] = 'Note must be 255 characters or fewer.';

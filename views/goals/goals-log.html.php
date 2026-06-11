@@ -10,7 +10,10 @@ $options = ['goal' => 'Goal', 'day' => 'Day', 'week' => 'Week', 'month' => 'Mont
         <h1>Goals log</h1>
         <p class="muted">This is the history table used to determine each goal’s current progress.</p>
     </div>
-    <a class="button" href="/goals/create">Create goal</a>
+    <div class="action-row compact">
+        <a class="button secondary" href="/goals">Goals</a>
+        <a class="button" href="/goals/create">Create goal</a>
+    </div>
 </section>
 
 <form class="filter-bar card" method="get" action="/goals/log">
@@ -29,7 +32,10 @@ $options = ['goal' => 'Goal', 'day' => 'Day', 'week' => 'Week', 'month' => 'Mont
     <section class="empty-state card">
         <h2>No goal updates yet</h2>
         <p>Create a goal or update goal progress to see history here.</p>
+        <div class="action-row compact">
+        <a class="button secondary" href="/goals">Goals</a>
         <a class="button" href="/goals/create">Create goal</a>
+    </div>
     </section>
 <?php else: ?>
     <?php foreach ($groups as $label => $logs): ?>

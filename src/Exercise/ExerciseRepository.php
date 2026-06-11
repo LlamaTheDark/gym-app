@@ -114,13 +114,76 @@ final class ExerciseRepository {
         }
     }
 
+
+    /** @param string[] $supportedRpes @return array<int, array<string, mixed>> */
+    public function recentEstimatableLogsForExercise(int $exerciseId, array $supportedRpes, int $limit = 5): array {
+        if ($supportedRpes === []) {
+            return [];
+        }
+
+        $rpePlaceholders = [];
+        $params = [
+            'exercise_id' => $exerciseId,
+            'limit' => $limit,
+        ];
+
+        foreach (array_values($supportedRpes) as $index => $rpe) {
+            $key = 'rpe' . $index;
+            $rpePlaceholders[] = ':' . $key;
+            $params[$key] = $rpe;
+        }
+
+        $stmt = $this->pdo->prepare(sprintf(<<<'SQL'
+            WITH recent_logs AS (
+                SELECT
+                    id,
+                    exercise_id,
+                    exercise_time,
+                    sets,
+                    reps,
+                    weight,
+                    rpe
+                FROM exercise_log
+                WHERE exercise_id = :exercise_id
+                ORDER BY exercise_time DESC, id DESC
+                LIMIT :limit
+            )
+            SELECT
+                el.id,
+                el.exercise_id,
+                e.name AS exercise_name,
+                el.exercise_time,
+                el.sets,
+                el.reps,
+                el.weight,
+                el.rpe
+            FROM recent_logs el
+            JOIN exercises e ON e.id = el.exercise_id
+            WHERE el.weight IS NOT NULL
+              AND el.weight > 0
+              AND el.reps IS NOT NULL
+              AND el.reps BETWEEN 1 AND 10
+              AND el.sets IS NOT NULL
+              AND el.rpe IS NOT NULL
+              AND el.rpe IN (%s)
+            ORDER BY el.exercise_time DESC, el.id DESC
+        SQL, implode(', ', $rpePlaceholders)));
+
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value, $key === 'limit' || $key === 'exercise_id' ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function exists(int $id): bool {
         $stmt = $this->pdo->prepare('SELECT EXISTS(SELECT 1 FROM exercises WHERE id = :id)');
         $stmt->execute(['id' => $id]);
         return (bool) $stmt->fetchColumn();
     }
 
-    /** @param array{exercise_id:int, exercise_time:string, sets:int, reps:int, weight:?float, rpe:?int, note:?string, counts_toward_goals:string} $data */
+    /** @param array{exercise_id:int, exercise_time:string, sets:int, reps:int, weight:?float, rpe:?float, note:?string, counts_toward_goals:string} $data */
     public function addLog(array $data): void {
         $stmt = $this->pdo->prepare(<<<'SQL'
             INSERT INTO exercise_log (exercise_id, exercise_time, sets, reps, weight, rpe, note, counts_toward_goals)
@@ -156,7 +219,7 @@ final class ExerciseRepository {
         return $log === false ? null : $log;
     }
 
-    /** @param array{exercise_id:int, exercise_time:string, sets:int, reps:int, weight:?float, rpe:?int, note:?string, counts_toward_goals:string} $data */
+    /** @param array{exercise_id:int, exercise_time:string, sets:int, reps:int, weight:?float, rpe:?float, note:?string, counts_toward_goals:string} $data */
     public function updateLog(int $id, array $data): void {
         $stmt = $this->pdo->prepare(<<<'SQL'
             UPDATE exercise_log

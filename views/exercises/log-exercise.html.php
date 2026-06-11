@@ -69,7 +69,7 @@ $countsTowardGoals = !in_array($countsRaw, [false, 0, '0', '', 'false', 'f', 'no
 
         <label>
             <span>RPE</span>
-            <input type="number" name="rpe" value="<?=$r->e((string) ($old['rpe'] ?? ''))?>" min="1" max="10" inputmode="numeric" placeholder="Optional">
+            <input type="number" name="rpe" value="<?=$r->e((string) ($old['rpe'] ?? ''))?>" min="1" max="10" step="0.5" inputmode="decimal" placeholder="Optional">
         </label>
     </div>
 

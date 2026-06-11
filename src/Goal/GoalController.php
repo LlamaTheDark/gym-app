@@ -118,6 +118,7 @@ final class GoalController {
 
         $this->renderer->render('goals/update-goal', [
             'goal' => $goal,
+            'recentEstimates' => $this->service->recentEstimateOptionsForGoal($goal),
             'csrf' => $this->csrf,
             'old' => [],
             'errors' => [],
@@ -140,6 +141,7 @@ final class GoalController {
 
             $this->renderer->render('goals/update-goal', [
                 'goal' => $goal,
+                'recentEstimates' => $this->service->recentEstimateOptionsForGoal($goal),
                 'csrf' => $this->csrf,
                 'old' => $request->post,
                 'errors' => $e->errors,

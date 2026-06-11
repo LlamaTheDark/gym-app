@@ -6,13 +6,22 @@ namespace App\Goal;
 
 use App\Exercise\ExerciseRepository;
 use App\Shared\Support\ValidationException;
+use App\Shared\Fitness\RpeOneRepMaxEstimator;
 use DateTimeImmutable;
+use DateTimeZone;
 
 final class GoalService {
+    private const APP_TIMEZONE = 'America/Denver';
+
+    private RpeOneRepMaxEstimator $estimator;
+
     public function __construct(
         private GoalRepository $goals,
         private ExerciseRepository $exercises,
-    ) {}
+        ?RpeOneRepMaxEstimator $estimator = null,
+    ) {
+        $this->estimator = $estimator ?? new RpeOneRepMaxEstimator();
+    }
 
     /** @return array{goals: array<int, array<string, mixed>>, status: string, sort: string} */
     public function listGoals(string $status = 'active', string $sort = 'updated'): array {
@@ -78,6 +87,40 @@ final class GoalService {
 
         $this->validateGoalDetails($name, $goalValue, $exerciseId);
         $this->goals->updateDetails($id, $name, $goalValue, $exerciseId);
+    }
+
+
+    /** @param array<string, mixed> $goal @return array<int, array<string, mixed>> */
+    public function recentEstimateOptionsForGoal(array $goal): array {
+        $exerciseId = $goal['exercise_id'] === null ? null : (int) $goal['exercise_id'];
+        if ($exerciseId === null) {
+            return [];
+        }
+
+        $options = [];
+        foreach ($this->exercises->recentEstimatableLogsForExercise($exerciseId, $this->estimator->supportedRpes(), 5) as $log) {
+            $weight = (float) $log['weight'];
+            $reps = (int) $log['reps'];
+            $rpe = (float) $log['rpe'];
+
+            if (!$this->estimator->canEstimate($weight, $reps, $rpe)) {
+                continue;
+            }
+
+            $estimated = $this->estimator->estimate($weight, $reps, $rpe);
+
+            $options[] = [
+                ...$log,
+                'display_date' => $this->localDate((string) $log['exercise_time'])->format('M j'),
+                'display_time' => $this->localDate((string) $log['exercise_time'])->format('g:i A'),
+                'display_weight' => $this->formatNumber($weight),
+                'display_rpe' => $this->formatNumber($rpe),
+                'estimated_one_rep_max' => $estimated,
+                'rounded_one_rep_max' => $this->estimator->roundToNearestFive($estimated),
+            ];
+        }
+
+        return $options;
     }
 
     public function updateProgress(int $id, mixed $newValue): void {
@@ -234,6 +277,19 @@ final class GoalService {
         if ($errors !== []) {
             throw new ValidationException($errors);
         }
+    }
+
+
+    private function localDate(string $value): DateTimeImmutable {
+        return (new DateTimeImmutable($value))->setTimezone($this->timezone());
+    }
+
+    private function timezone(): DateTimeZone {
+        return new DateTimeZone(self::APP_TIMEZONE);
+    }
+
+    private function formatNumber(float $value): string {
+        return rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
     }
 
     private function normalizeStatus(string $status): string {
