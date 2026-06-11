@@ -1,0 +1,2 @@
+ALTER TABLE exercise_log
+ADD COLUMN IF NOT EXISTS counts_toward_goals BOOLEAN NOT NULL DEFAULT TRUE;

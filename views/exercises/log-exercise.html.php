@@ -6,8 +6,10 @@
 /** @var string[] $errors */
 $formAction = $formAction ?? '/exercises/log';
 $heading = $heading ?? 'Log exercise';
-$intro = $intro ?? 'Log sets, reps, weight, RPE, and optional notes for a single exercise.';
+$intro = $intro ?? 'Log sets, reps, weight, RPE, goal-counting, and optional notes for a single exercise.';
 $submitLabel = $submitLabel ?? 'Save log';
+$countsRaw = $old['counts_toward_goals'] ?? true;
+$countsTowardGoals = !in_array($countsRaw, [false, 0, '0', '', 'false', 'f', 'no', 'off'], true);
 ?>
 <section class="page-heading">
     <p class="eyebrow">Workout log</p>
@@ -74,6 +76,15 @@ $submitLabel = $submitLabel ?? 'Save log';
     <label>
         <span>Note</span>
         <textarea name="note" rows="3" maxlength="255" placeholder="Optional note"><?=$r->e((string) ($old['note'] ?? ''))?></textarea>
+    </label>
+
+    <label class="checkbox-card standalone-checkbox">
+        <input type="hidden" name="counts_toward_goals" value="0">
+        <input type="checkbox" name="counts_toward_goals" value="1" <?=$countsTowardGoals ? 'checked' : ''?>>
+        <span>
+            Count toward muscle-group set goals
+            <small>Uncheck for heavy singles, triplets, or skill work.</small>
+        </span>
     </label>
 
     <div class="form-actions">

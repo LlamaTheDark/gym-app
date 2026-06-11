@@ -16,6 +16,7 @@ $formatWeight = static function (mixed $weight): string {
     $formatted = rtrim(rtrim((string) $weight, '0'), '.');
     return $formatted === '' ? '0' : $formatted;
 };
+$countsTowardGoals = static fn (mixed $value): bool => !in_array($value, [false, 0, '0', '', 'false', 'f'], true);
 ?>
 <section class="page-heading split-heading">
     <div>
@@ -80,7 +81,12 @@ $formatWeight = static function (mixed $weight): string {
                                 <tr>
                                     <td data-label="Date"><?=$r->e($date->format('M j, Y'))?></td>
                                     <td data-label="Exercise"><strong><?=$r->e((string) $log['exercise_name'])?></strong></td>
-                                    <td data-label="Work"><span class="compact-work"><?=$r->e($work)?></span></td>
+                                    <td data-label="Work">
+                                        <span class="compact-work"><?=$r->e($work)?></span>
+                                        <?php if (!$countsTowardGoals($log['counts_toward_goals'])): ?>
+                                            <span class="tag subtle">not counted</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td data-label="Actions">
                                         <div class="row-actions">
                                             <a class="icon-action" href="/exercise-log/<?=$r->e((string) $log['id'])?>/edit" aria-label="Edit log entry" title="Edit log entry">
@@ -128,7 +134,12 @@ $formatWeight = static function (mixed $weight): string {
                                 <?php $date = $localDate((string) $log['exercise_time']); ?>
                                 <tr>
                                     <td data-label="Time"><?=$r->e($date->format('M j, g:i A'))?></td>
-                                    <td data-label="Exercise"><strong><?=$r->e((string) $log['exercise_name'])?></strong></td>
+                                    <td data-label="Exercise">
+                                        <strong><?=$r->e((string) $log['exercise_name'])?></strong>
+                                        <?php if (!$countsTowardGoals($log['counts_toward_goals'])): ?>
+                                            <span class="tag subtle">not counted</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td data-label="Sets"><?=$r->e((string) $log['sets'])?></td>
                                     <td data-label="Reps"><?=$r->e((string) $log['reps'])?></td>
                                     <td data-label="Weight"><?=$log['weight'] !== null ? $r->e((string) $log['weight']) : '<span class="muted">—</span>'?></td>

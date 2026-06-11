@@ -120,11 +120,11 @@ final class ExerciseRepository {
         return (bool) $stmt->fetchColumn();
     }
 
-    /** @param array{exercise_id:int, exercise_time:string, sets:int, reps:int, weight:?float, rpe:?int, note:?string} $data */
+    /** @param array{exercise_id:int, exercise_time:string, sets:int, reps:int, weight:?float, rpe:?int, note:?string, counts_toward_goals:string} $data */
     public function addLog(array $data): void {
         $stmt = $this->pdo->prepare(<<<'SQL'
-            INSERT INTO exercise_log (exercise_id, exercise_time, sets, reps, weight, rpe, note)
-            VALUES (:exercise_id, :exercise_time, :sets, :reps, :weight, :rpe, :note)
+            INSERT INTO exercise_log (exercise_id, exercise_time, sets, reps, weight, rpe, note, counts_toward_goals)
+            VALUES (:exercise_id, :exercise_time, :sets, :reps, :weight, :rpe, :note, :counts_toward_goals)
         SQL);
 
         $stmt->execute($data);
@@ -143,7 +143,8 @@ final class ExerciseRepository {
                 el.reps,
                 el.weight,
                 el.rpe,
-                el.note
+                el.note,
+                el.counts_toward_goals
             FROM exercise_log el
             JOIN exercises e ON e.id = el.exercise_id
             WHERE el.id = :id
@@ -155,7 +156,7 @@ final class ExerciseRepository {
         return $log === false ? null : $log;
     }
 
-    /** @param array{exercise_id:int, exercise_time:string, sets:int, reps:int, weight:?float, rpe:?int, note:?string} $data */
+    /** @param array{exercise_id:int, exercise_time:string, sets:int, reps:int, weight:?float, rpe:?int, note:?string, counts_toward_goals:string} $data */
     public function updateLog(int $id, array $data): void {
         $stmt = $this->pdo->prepare(<<<'SQL'
             UPDATE exercise_log
@@ -166,7 +167,8 @@ final class ExerciseRepository {
                 reps = :reps,
                 weight = :weight,
                 rpe = :rpe,
-                note = :note
+                note = :note,
+                counts_toward_goals = :counts_toward_goals
             WHERE id = :id
         SQL);
 
@@ -194,7 +196,8 @@ final class ExerciseRepository {
                 el.reps,
                 el.weight,
                 el.rpe,
-                el.note
+                el.note,
+                el.counts_toward_goals
             FROM exercise_log el
             JOIN exercises e ON e.id = el.exercise_id
             ORDER BY el.exercise_time DESC, el.id DESC

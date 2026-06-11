@@ -716,3 +716,24 @@ tr:last-child td {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+.standalone-checkbox {
+    align-items: flex-start;
+}
+
+.standalone-checkbox span {
+    color: var(--text);
+}
+
+.standalone-checkbox small {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.tag.subtle {
+    margin-left: 0.35rem;
+    background: var(--surface-strong);
+    color: var(--muted);
+}

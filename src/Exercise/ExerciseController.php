@@ -179,7 +179,7 @@ final class ExerciseController {
             'errors' => [],
             'formAction' => '/exercise-log/' . (int) $id . '/update',
             'heading' => 'Edit exercise log',
-            'intro' => 'Update the exercise, time, sets, reps, weight, RPE, or note for this log entry.',
+            'intro' => 'Update the exercise, time, sets, reps, weight, RPE, goal-counting, or note for this log entry.',
             'submitLabel' => 'Update log',
         ]);
     }
@@ -199,7 +199,7 @@ final class ExerciseController {
                 'errors' => $e->errors,
                 'formAction' => '/exercise-log/' . (int) $id . '/update',
                 'heading' => 'Edit exercise log',
-                'intro' => 'Update the exercise, time, sets, reps, weight, RPE, or note for this log entry.',
+                'intro' => 'Update the exercise, time, sets, reps, weight, RPE, goal-counting, or note for this log entry.',
                 'submitLabel' => 'Update log',
             ]);
         } catch (Throwable $e) {
@@ -210,7 +210,7 @@ final class ExerciseController {
                 'errors' => ['Could not update this log. Check the form values and try again.'],
                 'formAction' => '/exercise-log/' . (int) $id . '/update',
                 'heading' => 'Edit exercise log',
-                'intro' => 'Update the exercise, time, sets, reps, weight, RPE, or note for this log entry.',
+                'intro' => 'Update the exercise, time, sets, reps, weight, RPE, goal-counting, or note for this log entry.',
                 'submitLabel' => 'Update log',
             ]);
         }

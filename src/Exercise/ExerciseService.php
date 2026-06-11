@@ -182,6 +182,7 @@ final class ExerciseService {
         $rpe = $this->optionalInt($input['rpe'] ?? null);
         $note = trim((string) ($input['note'] ?? ''));
         $exerciseTime = trim((string) ($input['exercise_time'] ?? ''));
+        $countsTowardGoals = $this->booleanInput($input['counts_toward_goals'] ?? true);
 
         $errors = [];
         if ($exerciseId <= 0 || !$this->exercises->exists($exerciseId)) {
@@ -221,6 +222,7 @@ final class ExerciseService {
             'weight' => $weight,
             'rpe' => $rpe,
             'note' => $note === '' ? null : $note,
+            'counts_toward_goals' => $countsTowardGoals ? 'true' : 'false',
         ];
     }
 
@@ -253,6 +255,12 @@ final class ExerciseService {
 
     private function timezone(): DateTimeZone {
         return new DateTimeZone(self::APP_TIMEZONE);
+    }
+
+
+    /** @param mixed $raw */
+    private function booleanInput(mixed $raw): bool {
+        return in_array($raw, [true, 1, '1', 'true', 't', 'yes', 'on'], true);
     }
 
     /** @param mixed $raw */

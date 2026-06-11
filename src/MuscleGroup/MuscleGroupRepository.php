@@ -59,6 +59,7 @@ final class MuscleGroupRepository {
                 ON el.exercise_id = gw.exercise_id
                 AND el.exercise_time >= date_trunc('week', now())
                 AND el.exercise_time < date_trunc('week', now()) + interval '1 week'
+                AND el.counts_toward_goals = TRUE
             GROUP BY mg.id, mg.name, mg.weekly_goal
             ORDER BY mg.name
         SQL);
