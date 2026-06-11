@@ -1,0 +1,167 @@
+<?php
+/** @var \App\Shared\View\Renderer $r */
+/** @var \App\Shared\Http\Csrf $csrf */
+/** @var string $groupBy */
+/** @var string $displayMode */
+/** @var array<string, array<int, array<string, mixed>>> $groups */
+$options = ['day' => 'Day', 'week' => 'Week', 'month' => 'Month', 'all' => 'All'];
+$displayOptions = ['full' => 'Full', 'compact' => 'Compact'];
+$timezone = new DateTimeZone('America/Denver');
+$localDate = static fn (string $value): DateTimeImmutable => (new DateTimeImmutable($value))->setTimezone($timezone);
+$formatWeight = static function (mixed $weight): string {
+    if ($weight === null) {
+        return 'BW';
+    }
+
+    $formatted = rtrim(rtrim((string) $weight, '0'), '.');
+    return $formatted === '' ? '0' : $formatted;
+};
+?>
+<section class="page-heading split-heading">
+    <div>
+        <p class="eyebrow">Workout log</p>
+        <h1>Exercise log</h1>
+        <p class="muted">Review logged sets grouped by day, week, month, or all-time.</p>
+    </div>
+    <a class="button" href="/exercises/log">Log exercise</a>
+</section>
+
+<form class="filter-bar card" method="get" action="/exercise-log">
+    <label>
+        <span>Group by</span>
+        <select name="group" data-auto-submit>
+            <?php foreach ($options as $value => $label): ?>
+                <option value="<?=$r->e($value)?>" <?=$groupBy === $value ? 'selected' : ''?>><?=$r->e($label)?></option>
+            <?php endforeach; ?>
+        </select>
+    </label>
+    <label>
+        <span>View</span>
+        <select name="view" data-auto-submit>
+            <?php foreach ($displayOptions as $value => $label): ?>
+                <option value="<?=$r->e($value)?>" <?=$displayMode === $value ? 'selected' : ''?>><?=$r->e($label)?></option>
+            <?php endforeach; ?>
+        </select>
+    </label>
+    <button class="button secondary" type="submit">Apply</button>
+</form>
+
+<?php if ($groups === []): ?>
+    <section class="empty-state card">
+        <h2>No exercise logs yet</h2>
+        <p>Once you log exercises, they will appear here.</p>
+        <a class="button" href="/exercises/log">Log exercise</a>
+    </section>
+<?php else: ?>
+    <?php foreach ($groups as $label => $logs): ?>
+        <section class="card list-card log-group">
+            <h2><?=$r->e($label)?></h2>
+
+            <?php if ($displayMode === 'compact'): ?>
+                <div class="responsive-table compact-log-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Exercise</th>
+                                <th>Work</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($logs as $log): ?>
+                                <?php
+                                $date = $localDate((string) $log['exercise_time']);
+                                $work = $formatWeight($log['weight']) . ' × ' . $log['reps'] . ' × ' . $log['sets'];
+                                if ($log['rpe'] !== null) {
+                                    $work .= ' @ ' . $log['rpe'];
+                                }
+                                ?>
+                                <tr>
+                                    <td data-label="Date"><?=$r->e($date->format('M j, Y'))?></td>
+                                    <td data-label="Exercise"><strong><?=$r->e((string) $log['exercise_name'])?></strong></td>
+                                    <td data-label="Work"><span class="compact-work"><?=$r->e($work)?></span></td>
+                                    <td data-label="Actions">
+                                        <div class="row-actions">
+                                            <a class="icon-action" href="/exercise-log/<?=$r->e((string) $log['id'])?>/edit" aria-label="Edit log entry" title="Edit log entry">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                    <path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+                                                    <path d="M13.5 6.5l4 4" />
+                                                </svg>
+                                            </a>
+                                            <form method="post" action="/exercise-log/<?=$r->e((string) $log['id'])?>/delete" onsubmit="return confirm('Delete this log entry?');">
+                                                <?=$csrf->field()?>
+                                                <button class="icon-action danger" type="submit" aria-label="Delete log entry" title="Delete log entry">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                        <path d="M4 7h16" />
+                                                        <path d="M10 11v6" />
+                                                        <path d="M14 11v6" />
+                                                        <path d="M6 7l1 13h10l1-13" />
+                                                        <path d="M9 7V4h6v3" />
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <div class="responsive-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Exercise</th>
+                                <th>Sets</th>
+                                <th>Reps</th>
+                                <th>Weight</th>
+                                <th>RPE</th>
+                                <th>Note</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($logs as $log): ?>
+                                <?php $date = $localDate((string) $log['exercise_time']); ?>
+                                <tr>
+                                    <td data-label="Time"><?=$r->e($date->format('M j, g:i A'))?></td>
+                                    <td data-label="Exercise"><strong><?=$r->e((string) $log['exercise_name'])?></strong></td>
+                                    <td data-label="Sets"><?=$r->e((string) $log['sets'])?></td>
+                                    <td data-label="Reps"><?=$r->e((string) $log['reps'])?></td>
+                                    <td data-label="Weight"><?=$log['weight'] !== null ? $r->e((string) $log['weight']) : '<span class="muted">—</span>'?></td>
+                                    <td data-label="RPE"><?=$log['rpe'] !== null ? $r->e((string) $log['rpe']) : '<span class="muted">—</span>'?></td>
+                                    <td data-label="Note"><?=$log['note'] !== null ? $r->e((string) $log['note']) : '<span class="muted">—</span>'?></td>
+                                    <td data-label="Actions">
+                                        <div class="row-actions">
+                                            <a class="icon-action" href="/exercise-log/<?=$r->e((string) $log['id'])?>/edit" aria-label="Edit log entry" title="Edit log entry">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                    <path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+                                                    <path d="M13.5 6.5l4 4" />
+                                                </svg>
+                                            </a>
+                                            <form method="post" action="/exercise-log/<?=$r->e((string) $log['id'])?>/delete" onsubmit="return confirm('Delete this log entry?');">
+                                                <?=$csrf->field()?>
+                                                <button class="icon-action danger" type="submit" aria-label="Delete log entry" title="Delete log entry">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                        <path d="M4 7h16" />
+                                                        <path d="M10 11v6" />
+                                                        <path d="M14 11v6" />
+                                                        <path d="M6 7l1 13h10l1-13" />
+                                                        <path d="M9 7V4h6v3" />
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </section>
+    <?php endforeach; ?>
+<?php endif; ?>
