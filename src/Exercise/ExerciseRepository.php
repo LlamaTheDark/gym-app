@@ -31,7 +31,7 @@ final class ExerciseRepository {
                     string_agg(
                         mg.name || CASE
                             WHEN gw.set_credit = 1 THEN ''
-                            ELSE ' ×' || trim(to_char(gw.set_credit, 'FM999999990.##'))
+                            ELSE ' ×' || set_credit::text
                         END,
                         ', '
                         ORDER BY mg.name
@@ -70,7 +70,7 @@ final class ExerciseRepository {
     /** @return array<int, string> */
     public function muscleGroupCredits(int $exerciseId): array {
         $stmt = $this->pdo->prepare(<<<'SQL'
-            SELECT muscle_group_id, trim(to_char(set_credit, 'FM999999990.##')) AS set_credit
+            SELECT muscle_group_id, set_credit::text AS set_credit
             FROM groups_worked
             WHERE exercise_id = :exercise_id
               AND user_id = :user_id
