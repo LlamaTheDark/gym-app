@@ -156,8 +156,8 @@ final class ExerciseController {
     }
 
     public function logs(Request $request): void {
-        $groupBy = (string) $request->input('group', 'week');
-        $displayMode = $this->service->displayMode((string) $request->input('view', 'full'));
+        $groupBy = (string) $request->input('group', 'day');
+        $displayMode = $this->service->displayMode((string) $request->input('view', 'compact'));
 
         $this->renderer->render('exercises/view-exercise-log', [
             'groupBy' => $groupBy,
