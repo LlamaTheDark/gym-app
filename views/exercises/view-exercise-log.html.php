@@ -13,7 +13,10 @@ $formatWeight = static function (mixed $weight): string {
         return 'BW';
     }
 
-    $formatted = rtrim(rtrim((string) $weight, '0'), '.');
+    $formatted = (str_contains((string) $weight, '.'))
+        ? rtrim(rtrim((string) $weight, '0'), '.')
+        : $weight;
+
     return $formatted === '' ? '0' : $formatted;
 };
 $countsTowardGoals = static fn (mixed $value): bool => !in_array($value, [false, 0, '0', '', 'false', 'f'], true);
