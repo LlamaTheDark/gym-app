@@ -59,20 +59,25 @@ final class MuscleGroupRepository {
     /** @return array<int, array<string, mixed>> */
     public function weeklyProgress(): array {
         $stmt = $this->pdo->prepare(<<<'SQL'
+            WITH week_bounds AS (
+                SELECT
+                    date_trunc('week', now() + interval '1 day') - interval '1 day' AS week_start
+            )
             SELECT
                 mg.id,
                 mg.name,
                 mg.weekly_goal,
                 COALESCE(SUM(el.sets * gw.set_credit), 0)::numeric(10,2) AS sets_completed
             FROM muscle_groups mg
+            CROSS JOIN week_bounds wb
             LEFT JOIN groups_worked gw
                 ON gw.muscle_group_id = mg.id
                 AND gw.user_id = :user_id
             LEFT JOIN exercise_log el
                 ON el.exercise_id = gw.exercise_id
                 AND el.user_id = :user_id
-                AND el.exercise_time >= date_trunc('week', now())
-                AND el.exercise_time < date_trunc('week', now()) + interval '1 week'
+                AND el.exercise_time >= wb.week_start
+                AND el.exercise_time < wb.week_start + interval '1 week'
                 AND el.counts_toward_goals = TRUE
             WHERE mg.user_id = :user_id
             GROUP BY mg.id, mg.name, mg.weekly_goal
