@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Exercise;
 
 use App\Auth\AuthSession;
+use App\MuscleGroup\MuscleGroupCategoryRepository;
 use App\MuscleGroup\MuscleGroupRepository;
 use App\Shared\Database\Database;
 use App\Shared\Http\Csrf;
@@ -29,15 +30,14 @@ final class ExerciseController {
         $this->service = new ExerciseService(
             new ExerciseRepository($pdo, $userId),
             new MuscleGroupRepository($pdo, $userId),
+            new MuscleGroupCategoryRepository($pdo, $userId),
         );
         $this->csrf = Csrf::make();
         $this->flash = new Flash();
     }
 
     public function index(Request $request): void {
-        $this->renderer->render('exercises/view-exercises', [
-            'exercises' => $this->service->listExercises(),
-        ]);
+        $this->renderer->render('exercises/view-exercises', $this->service->exerciseIndexData($request->get));
     }
 
     public function create(Request $request): void {

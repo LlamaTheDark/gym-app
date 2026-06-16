@@ -96,3 +96,49 @@
     color: var(--muted);
     font-size: 0.95rem;
 }
+
+.exercise-display-controls {
+    align-items: end;
+}
+
+.filter-actions {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+}
+
+.selected-filter-callout {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+}
+
+.selected-filter-callout p {
+    margin: 0;
+}
+
+.exercise-group-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.exercise-group-section .list-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.exercise-group-section .responsive-table {
+    margin: 0;
+}
+
+@media (max-width: 520px) {
+    .filter-actions {
+        flex-basis: 100%;
+    }
+
+    .filter-actions .button {
+        flex: 1 1 auto;
+    }
+}

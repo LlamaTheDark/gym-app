@@ -22,35 +22,115 @@ final class ExerciseRepository {
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function allWithMuscleGroups(): array {
-        $stmt = $this->pdo->prepare(<<<'SQL'
+    public function allWithMuscleGroups(?int $muscleGroupId = null, ?int $categoryId = null): array {
+        $where = ['e.user_id = :user_id'];
+        $params = ['user_id' => $this->requireUserId()];
+
+        if ($muscleGroupId !== null) {
+            $where[] = <<<'SQL'
+                EXISTS (
+                    SELECT 1
+                    FROM groups_worked filter_gw
+                    WHERE filter_gw.exercise_id = e.id
+                      AND filter_gw.muscle_group_id = :muscle_group_id
+                      AND filter_gw.user_id = :user_id
+                )
+            SQL;
+            $params['muscle_group_id'] = $muscleGroupId;
+        }
+
+        if ($categoryId !== null) {
+            $where[] = <<<'SQL'
+                EXISTS (
+                    SELECT 1
+                    FROM groups_worked filter_gw
+                    JOIN muscle_group_category_memberships filter_m
+                        ON filter_m.muscle_group_id = filter_gw.muscle_group_id
+                        AND filter_m.user_id = :user_id
+                    JOIN muscle_group_categories filter_c
+                        ON filter_c.id = filter_m.category_id
+                        AND filter_c.user_id = :user_id
+                    WHERE filter_gw.exercise_id = e.id
+                      AND filter_gw.user_id = :user_id
+                      AND filter_m.category_id = :category_id
+                )
+            SQL;
+            $params['category_id'] = $categoryId;
+        }
+
+        $stmt = $this->pdo->prepare(sprintf(<<<'SQL'
             SELECT
                 e.id,
                 e.name,
-                COALESCE(
+                COALESCE(muscles.names, '') AS muscle_groups,
+                COALESCE(muscles.entries_json, '[]') AS muscle_groups_json,
+                COALESCE(muscles.muscle_group_count, 0) AS muscle_group_count,
+                COALESCE(categories.names, '') AS categories,
+                COALESCE(categories.entries_json, '[]') AS categories_json,
+                COALESCE(categories.category_count, 0) AS category_count
+            FROM exercises e
+            LEFT JOIN LATERAL (
+                SELECT
                     string_agg(
                         mg.name || CASE
                             WHEN gw.set_credit = 1 THEN ''
-                            ELSE ' ×' || set_credit::text
+                            ELSE ' ×' || gw.set_credit::text
                         END,
                         ', '
                         ORDER BY mg.name
-                    ),
-                    ''
-                ) AS muscle_groups,
-                COUNT(mg.id) AS muscle_group_count
-            FROM exercises e
-            LEFT JOIN groups_worked gw
-                ON gw.exercise_id = e.id
-                AND gw.user_id = :user_id
-            LEFT JOIN muscle_groups mg
-                ON mg.id = gw.muscle_group_id
-                AND mg.user_id = :user_id
-            WHERE e.user_id = :user_id
-            GROUP BY e.id, e.name
+                    ) AS names,
+                    COALESCE(
+                        json_agg(
+                            json_build_object(
+                                'id', mg.id,
+                                'name', mg.name,
+                                'set_credit', gw.set_credit::text,
+                                'display_name', mg.name || CASE
+                                    WHEN gw.set_credit = 1 THEN ''
+                                    ELSE ' ×' || gw.set_credit::text
+                                END
+                            )
+                            ORDER BY mg.name
+                        )::text,
+                        '[]'
+                    ) AS entries_json,
+                    COUNT(mg.id) AS muscle_group_count
+                FROM groups_worked gw
+                JOIN muscle_groups mg
+                    ON mg.id = gw.muscle_group_id
+                    AND mg.user_id = :user_id
+                WHERE gw.exercise_id = e.id
+                  AND gw.user_id = :user_id
+            ) muscles ON TRUE
+            LEFT JOIN LATERAL (
+                SELECT
+                    string_agg(category_list.name, ', ' ORDER BY category_list.name) AS names,
+                    COALESCE(
+                        json_agg(
+                            json_build_object('id', category_list.id, 'name', category_list.name)
+                            ORDER BY category_list.name
+                        )::text,
+                        '[]'
+                    ) AS entries_json,
+                    COUNT(category_list.id) AS category_count
+                FROM (
+                    SELECT DISTINCT c.id, c.name
+                    FROM groups_worked gw
+                    JOIN muscle_group_category_memberships m
+                        ON m.muscle_group_id = gw.muscle_group_id
+                        AND m.user_id = :user_id
+                    JOIN muscle_group_categories c
+                        ON c.id = m.category_id
+                        AND c.user_id = :user_id
+                    WHERE gw.exercise_id = e.id
+                      AND gw.user_id = :user_id
+                ) category_list
+            ) categories ON TRUE
+            WHERE %s
             ORDER BY e.name
-        SQL);
-        $stmt->execute(['user_id' => $this->requireUserId()]);
+        SQL, implode("
+              AND ", $where)));
+        $stmt->execute($params);
 
         return $stmt->fetchAll();
     }

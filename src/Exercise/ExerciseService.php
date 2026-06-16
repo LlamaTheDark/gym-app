@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exercise;
 
+use App\MuscleGroup\MuscleGroupCategoryRepository;
 use App\MuscleGroup\MuscleGroupRepository;
 use App\Shared\Support\ValidationException;
 use DateTimeImmutable;
@@ -16,11 +17,166 @@ final class ExerciseService {
     public function __construct(
         private ExerciseRepository $exercises,
         private MuscleGroupRepository $muscleGroups,
+        private MuscleGroupCategoryRepository $categories,
     ) {}
 
     /** @return array<int, array<string, mixed>> */
     public function listExercises(): array {
-        return $this->exercises->allWithMuscleGroups();
+        return $this->exerciseIndexData([])['exercises'];
+    }
+
+    /** @param array<string, mixed> $query @return array<string, mixed> */
+    public function exerciseIndexData(array $query): array {
+        $groupMode = $this->exerciseGroupMode((string) ($query['group'] ?? 'none'));
+        $muscleGroups = $this->muscleGroups->all();
+        $categories = $this->categories->allWithMuscleGroups();
+        $selectedMuscleGroupId = $this->validSelectedId($query['muscle_group'] ?? null, $muscleGroups);
+        $selectedCategoryId = $this->validSelectedId($query['category'] ?? null, $categories);
+        $exercises = array_map(
+            fn (array $exercise): array => $this->formatExerciseIndexRow($exercise),
+            $this->exercises->allWithMuscleGroups($selectedMuscleGroupId, $selectedCategoryId),
+        );
+
+        return [
+            'exercises' => $exercises,
+            'groupedExercises' => $this->groupExercisesForIndex($exercises, $groupMode, $selectedMuscleGroupId, $selectedCategoryId),
+            'groupMode' => $groupMode,
+            'selectedMuscleGroupId' => $selectedMuscleGroupId,
+            'selectedCategoryId' => $selectedCategoryId,
+            'selectedMuscleGroup' => $this->findOption($muscleGroups, $selectedMuscleGroupId),
+            'selectedCategory' => $this->findOption($categories, $selectedCategoryId),
+            'muscleGroups' => $muscleGroups,
+            'categories' => $categories,
+        ];
+    }
+
+
+    private function exerciseGroupMode(string $groupMode): string {
+        return in_array($groupMode, ['none', 'muscle_group', 'category'], true) ? $groupMode : 'none';
+    }
+
+    /** @param array<int, array<string, mixed>> $options */
+    private function validSelectedId(mixed $raw, array $options): ?int {
+        if ($raw === null || trim((string) $raw) === '') {
+            return null;
+        }
+
+        $id = (int) $raw;
+        if ($id <= 0) {
+            return null;
+        }
+
+        foreach ($options as $option) {
+            if ((int) $option['id'] === $id) {
+                return $id;
+            }
+        }
+
+        return null;
+    }
+
+    /** @param array<int, array<string, mixed>> $options @return ?array<string, mixed> */
+    private function findOption(array $options, ?int $id): ?array {
+        if ($id === null) {
+            return null;
+        }
+
+        foreach ($options as $option) {
+            if ((int) $option['id'] === $id) {
+                return $option;
+            }
+        }
+
+        return null;
+    }
+
+    /** @param array<string, mixed> $exercise @return array<string, mixed> */
+    private function formatExerciseIndexRow(array $exercise): array {
+        $muscleGroups = $this->decodeJsonArray($exercise['muscle_groups_json'] ?? '[]');
+        $categories = $this->decodeJsonArray($exercise['categories_json'] ?? '[]');
+
+        return [
+            ...$exercise,
+            'id' => (int) $exercise['id'],
+            'name' => (string) $exercise['name'],
+            'muscle_groups' => (string) ($exercise['muscle_groups'] ?? ''),
+            'categories' => (string) ($exercise['categories'] ?? ''),
+            'muscle_group_entries' => $muscleGroups,
+            'category_entries' => $categories,
+        ];
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function decodeJsonArray(mixed $raw): array {
+        $decoded = json_decode((string) $raw, true);
+        return is_array($decoded) ? array_values(array_filter($decoded, 'is_array')) : [];
+    }
+
+    /** @param array<int, array<string, mixed>> $exercises @return array<int, array{id: ?int, name: string, exercises: array<int, array<string, mixed>>, is_uncategorized: bool}> */
+    private function groupExercisesForIndex(array $exercises, string $groupMode, ?int $selectedMuscleGroupId, ?int $selectedCategoryId): array {
+        if ($groupMode === 'none') {
+            return [[
+                'id' => null,
+                'name' => 'All exercises',
+                'exercises' => $exercises,
+                'is_uncategorized' => false,
+            ]];
+        }
+
+        $sections = [];
+        $uncategorized = [];
+
+        foreach ($exercises as $exercise) {
+            $entries = $groupMode === 'muscle_group'
+                ? ($exercise['muscle_group_entries'] ?? [])
+                : ($exercise['category_entries'] ?? []);
+
+            if (!is_array($entries) || $entries === []) {
+                if ($groupMode === 'category') {
+                    $uncategorized[] = $exercise;
+                }
+                continue;
+            }
+
+            foreach ($entries as $entry) {
+                if (!is_array($entry) || !isset($entry['id'], $entry['name'])) {
+                    continue;
+                }
+
+                $id = (int) $entry['id'];
+                if ($groupMode === 'muscle_group' && $selectedMuscleGroupId !== null && $id !== $selectedMuscleGroupId) {
+                    continue;
+                }
+                if ($groupMode === 'category' && $selectedCategoryId !== null && $id !== $selectedCategoryId) {
+                    continue;
+                }
+
+                if (!isset($sections[$id])) {
+                    $sections[$id] = [
+                        'id' => $id,
+                        'name' => (string) $entry['name'],
+                        'exercises' => [],
+                        'is_uncategorized' => false,
+                    ];
+                }
+
+                $sections[$id]['exercises'][] = $exercise;
+            }
+        }
+
+        uasort($sections, fn (array $a, array $b): int => strcasecmp((string) $a['name'], (string) $b['name']));
+        $groups = array_values($sections);
+
+        if ($groupMode === 'category' && $selectedCategoryId === null && $uncategorized !== []) {
+            $groups[] = [
+                'id' => null,
+                'name' => 'Uncategorized',
+                'exercises' => $uncategorized,
+                'is_uncategorized' => true,
+            ];
+        }
+
+        return $groups;
     }
 
     /** @return array{muscleGroups: array<int, array<string, mixed>>} */

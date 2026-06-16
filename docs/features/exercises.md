@@ -16,6 +16,16 @@ The exercise feature is implemented in `src/Exercise/` and rendered with templat
 
 The exercise library is shown at `GET /exercises`.
 
+The page supports server-rendered grouping and filtering through query parameters:
+
+- `group=none|muscle_group|category`
+- `muscle_group={id}`
+- `category={id}`
+
+Grouping and filtering are independent. For example, the page can show only exercises linked to a selected category while grouping the matching exercises by muscle group. When both `muscle_group` and `category` filters are present, both filters must match. Because exercises can be linked to multiple muscle groups, and muscle groups can belong to multiple categories, grouped views may show the same exercise under more than one section.
+
+The exercise index query aggregates both muscle-group labels and category labels for display. Category filtering matches exercises through the categories assigned to their linked muscle groups.
+
 An exercise has:
 
 - `id`

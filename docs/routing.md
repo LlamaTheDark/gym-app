@@ -26,7 +26,7 @@ Most routes are protected by `AuthMiddleware::requireAuth`. Public routes are li
 
 | Method | Path | Handler | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/exercises` | `ExerciseController::index` | Show the exercise library. |
+| `GET` | `/exercises` | `ExerciseController::index` | Show the exercise library. Supports `group=none|muscle_group|category`, `muscle_group={id}`, and `category={id}` query params. |
 | `GET` | `/exercises/create` | `ExerciseController::create` | Show the exercise creation form. |
 | `POST` | `/exercises` | `ExerciseController::store` | Create an exercise. |
 | `GET` | `/exercises/{id}/recent-logs` | `ExerciseController::recentLogs` | Return recent log entries for the selected exercise as JSON. |

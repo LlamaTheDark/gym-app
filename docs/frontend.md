@@ -69,6 +69,7 @@ Current behaviors:
   - Clicking an estimate fills the `new_value` input.
   - The selected estimate button gets an `is-active` class.
 - Enhances selects marked with `data-search-select` into searchable dropdowns while keeping the original `<select>` as the submitted form field and no-JavaScript fallback. Selecting an option dispatches the normal select `change` event.
+- The exercise library uses server-rendered query-param controls for grouping and filtering by muscle group or muscle group category. The controls submit with `GET`, so grouped/filtered exercise-list URLs can be bookmarked or shared.
 - Powers recent-log loading on the exercise log form:
   - Changing the exercise select fetches `GET /exercises/{id}/recent-logs`.
   - The exercise select is searchable, and selecting an exercise from the enhanced control still triggers the recent-log request.
