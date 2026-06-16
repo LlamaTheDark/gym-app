@@ -26,7 +26,7 @@ define step
 	@printf "\n$(BOLD)$(BLUE)==> %s$(RESET)\n" "$(1)"
 endef
 
-.PHONY: setup dev migrate migrate-check test test-check deploy
+.PHONY: setup dev migrate migrate-check test test-check deploy docs
 
 # TODO: install phpunit, including stubs, and set all that jazz up
 
@@ -66,3 +66,6 @@ test-check:
 deploy: migrate-check test-check
 	$(call step,Push code to production git repo.)
 	git push
+
+docs:
+	. .venv/bin/activate && mkdocs serve

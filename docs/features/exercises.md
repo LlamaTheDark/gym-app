@@ -1,0 +1,82 @@
+# Exercises and Exercise Logs
+
+The exercise feature is implemented in `src/Exercise/` and rendered with templates under `views/exercises/`.
+
+## Main classes
+
+| Class | Role |
+| --- | --- |
+| `ExerciseController` | Handles exercise and exercise-log HTTP actions. |
+| `ExerciseService` | Validates exercise data, validates log data, groups logs, and formats log edit values. |
+| `ExerciseRepository` | Reads and writes exercises, exercise logs, and exercise-to-muscle-group links. |
+
+`ExerciseController` also uses `MuscleGroupRepository` so exercise forms can display available muscle groups.
+
+## Exercise library
+
+The exercise library is shown at `GET /exercises`.
+
+An exercise has:
+
+- `id`
+- `name`
+- `user_id`
+
+Exercises are connected to muscle groups through `groups_worked`. Each connection has a `set_credit` between `0.01` and `1.00`. This lets one logged set of an exercise count as a full or partial set for each muscle group.
+
+Example: an exercise can count as `1.00` set for one muscle group and `0.50` sets for another.
+
+## Creating and editing exercises
+
+Exercise creation and editing use `views/exercises/create-exercise.html.php`.
+
+Current validation rules in `ExerciseService`:
+
+- Exercise name is required.
+- At least one muscle group must be selected.
+- Selected muscle group ids must belong to the current user.
+- Set credit must be numeric, greater than `0`, and no more than `1`.
+- Empty set credit values default to `1`.
+
+When an exercise is saved, `ExerciseRepository::syncMuscleGroups()` deletes existing muscle-group links for the exercise and inserts the submitted links inside a transaction.
+
+## Exercise logs
+
+Exercise logs are created at `GET /exercises/log` and listed at `GET /exercise-log`.
+
+A log entry stores:
+
+- exercise id
+- exercise time
+- sets
+- reps
+- optional weight
+- optional RPE
+- optional note
+- whether the entry counts toward weekly muscle-group goals
+
+Current validation rules in `ExerciseService`:
+
+- Exercise id must refer to an exercise owned by the current user.
+- Sets must be at least `1`.
+- Reps must be at least `1`.
+- Weight may be blank, but if present cannot be negative.
+- RPE may be blank, but if present must be between `1` and `10` in `0.5` increments.
+- Note must be `255` characters or fewer.
+
+If no exercise time is submitted, the service uses the current time in `America/Denver`. Submitted exercise times are parsed in `America/Denver` and stored with an offset.
+
+## Log grouping and display modes
+
+`GET /exercise-log` supports two query parameters:
+
+- `group`: `day`, `week`, `month`, or `all`; defaults to `day` in the controller and to `week` inside service normalization if an invalid value is submitted.
+- `view`: `compact` or `full`; defaults to `compact`.
+
+The service groups logs in PHP after fetching them from the repository. Week grouping currently uses `monday this week`.
+
+## Counting toward muscle-group goals
+
+Each log entry has `counts_toward_goals`. The log form submits a hidden `0` value and a checkbox `1` value. The service accepts common truthy values and stores either `'true'` or `'false'` for the repository insert/update.
+
+Only logs with `counts_toward_goals = TRUE` are included in weekly muscle-group progress calculations.

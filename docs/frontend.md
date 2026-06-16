@@ -1,0 +1,70 @@
+# Frontend
+
+The frontend is server-rendered PHP with a small JavaScript enhancement file. There is no frontend build step in the current codebase.
+
+## Templates
+
+Views live under `views/` and use the `.html.php` suffix. They are rendered by `App\Shared\View\Renderer`.
+
+The main layout is `views/templates/basic.html.php`. It provides:
+
+- HTML document boilerplate.
+- The `Gym Tracker` page title.
+- Mobile viewport configuration.
+- Global CSS links.
+- The main navigation.
+- Login/register links for guests.
+- Authenticated navigation and logout form for logged-in users.
+- Flash success and error messages.
+- The shared page shell around view content.
+
+## View directories
+
+| Path | Purpose |
+| --- | --- |
+| `views/auth/` | Login and registration forms. |
+| `views/home/` | Authenticated landing page. |
+| `views/exercises/` | Exercise library, exercise form, exercise log form, and exercise log list. |
+| `views/goals/` | Goal list, goal creation/edit forms, progress update form, and goal log list. |
+| `views/musclegroups/` | Muscle group form and weekly progress page. |
+| `views/templates/` | Shared layout templates. |
+
+## CSS organization
+
+The app uses multiple linked CSS files from `public/css/`.
+
+| Path | Purpose |
+| --- | --- |
+| `base.css` | Global reset, variables, typography, and base element styles. |
+| `layout.css` | Header, navigation, page shell, and responsive layout rules. |
+| `utilities.css` | Utility classes. |
+| `components/buttons.css` | Button, link button, icon action, and action row styles. |
+| `components/forms.css` | Form cards, fields, input styles, validation lists, and related controls. |
+| `components/cards.css` | Card and grid patterns. |
+| `components/tables.css` | Table styles and responsive table behavior. |
+| `components/filters.css` | Filter bar styles. |
+| `components/notices.css` | Flash and notice styles. |
+| `pages/auth.css` | Auth page-specific styles. |
+| `pages/exercises.css` | Exercise page-specific styles, including set-credit controls and compact logs. |
+| `pages/goals.css` | Goal page-specific styles, including progress cards and estimate options. |
+| `pages/muscle-groups.css` | Muscle group page-specific styles. |
+| `app.css` | Present but currently only contains a comment. |
+
+The layout template links these files individually rather than bundling them.
+
+## JavaScript behavior
+
+The only JavaScript file is `public/js/app.js`, loaded with `defer`.
+
+Current behaviors:
+
+- Fills empty `datetime-local` inputs marked with `data-default-now` using the user's current browser time.
+- Auto-submits filter forms when selects marked with `data-auto-submit` change.
+- Powers exercise muscle-group set-credit controls:
+  - Preset buttons set hidden `set_credits[...]` values.
+  - A custom button reveals a custom numeric input.
+  - Selected muscle-group rows get an `is-selected` class.
+- Powers goal estimate buttons on the update-goal page:
+  - Clicking an estimate fills the `new_value` input.
+  - The selected estimate button gets an `is-active` class.
+- Adds confirmation prompts to forms with `data-confirm`.
