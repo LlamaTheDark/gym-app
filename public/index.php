@@ -44,6 +44,7 @@ $router->post('/pins/delete', [DashboardPinController::class, 'delete'], $auth);
 $router->get('/exercises', [ExerciseController::class, 'index'], $auth);
 $router->get('/exercises/create', [ExerciseController::class, 'create'], $auth);
 $router->post('/exercises', [ExerciseController::class, 'store'], $auth);
+$router->get('/exercises/{id}/recent-logs', [ExerciseController::class, 'recentLogs'], $auth);
 $router->get('/exercises/{id}/edit', [ExerciseController::class, 'edit'], $auth);
 $router->post('/exercises/{id}/update', [ExerciseController::class, 'update'], $auth);
 $router->get('/exercises/log', [ExerciseController::class, 'createLog'], $auth);

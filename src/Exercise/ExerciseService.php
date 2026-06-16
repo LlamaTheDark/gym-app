@@ -70,6 +70,20 @@ final class ExerciseService {
         return ['exercises' => $this->exercises->all()];
     }
 
+
+
+    /** @return array<int, array<string, mixed>> */
+    public function recentLogsForExercise(int $exerciseId, ?int $excludeLogId = null): array {
+        if ($exerciseId <= 0 || !$this->exercises->exists($exerciseId)) {
+            return [];
+        }
+
+        return array_map(
+            fn (array $log): array => $this->formatRecentLog($log),
+            $this->exercises->recentLogsForExercise($exerciseId, 3, $excludeLogId),
+        );
+    }
+
     /** @param array<string, mixed> $input */
     public function logExercise(array $input): void {
         $this->exercises->addLog($this->validatedLogData($input));
@@ -224,6 +238,42 @@ final class ExerciseService {
             'note' => $note === '' ? null : $note,
             'counts_toward_goals' => $countsTowardGoals ? 'true' : 'false',
         ];
+    }
+
+
+
+    /** @param array<string, mixed> $log @return array<string, mixed> */
+    private function formatRecentLog(array $log): array {
+        $date = $this->localDate((string) $log['exercise_time']);
+        $weight = $this->formatOptionalDecimal($log['weight'] ?? null);
+        $rpe = $this->formatOptionalDecimal($log['rpe'] ?? null);
+        $sets = (string) $log['sets'];
+        $reps = (string) $log['reps'];
+
+        return [
+            'id' => (int) $log['id'],
+            'display_date' => $date->format('M j'),
+            'display_time' => $date->format('g:i A'),
+            'sets' => $sets,
+            'reps' => $reps,
+            'weight' => $weight ?? '',
+            'rpe' => $rpe ?? '',
+            'counts_toward_goals' => $this->databaseBool($log['counts_toward_goals'] ?? false),
+            'display_work' => ($weight ?? 'No weight') . ' × ' . $reps . ' × ' . $sets . ' @ ' . ($rpe ?? '—'),
+        ];
+    }
+
+    private function formatOptionalDecimal(mixed $value): ?string {
+        if ($value === null || trim((string) $value) === '') {
+            return null;
+        }
+
+        $formatted = rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.');
+        return $formatted === '-0' ? '0' : $formatted;
+    }
+
+    private function databaseBool(mixed $value): bool {
+        return in_array($value, [true, 1, '1', 'true', 't', 'yes', 'on'], true);
     }
 
     private function parseSetCredit(string $raw): ?float {

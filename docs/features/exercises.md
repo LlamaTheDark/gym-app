@@ -66,6 +66,14 @@ Current validation rules in `ExerciseService`:
 
 If no exercise time is submitted, the service uses the current time in `America/Denver`. Submitted exercise times are parsed in `America/Denver` and stored with an offset.
 
+## Recent log helper
+
+The log form can load the last three entries for the currently selected exercise without re-rendering the full page. The browser calls `GET /exercises/{id}/recent-logs`, which is protected by the same authentication middleware as the rest of the exercise routes.
+
+The endpoint returns JSON containing display text plus raw `sets`, `reps`, `weight`, `rpe`, and `counts_toward_goals` values. Selecting a recent entry fills those fields on the log form, but the recent-entry button uses `type="button"` and does not submit the form. Exercise time and note are intentionally not copied.
+
+When editing an existing log, the form passes `exclude_log_id` so the current entry is not offered as one of its own recent entries.
+
 ## Log grouping and display modes
 
 `GET /exercise-log` supports two query parameters:

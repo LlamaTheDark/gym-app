@@ -4,12 +4,14 @@
 /** @var array<int, array<string, mixed>> $exercises */
 /** @var array<string, mixed> $old */
 /** @var string[] $errors */
+/** @var int|null $recentLogExcludeId */
 $formAction = $formAction ?? '/exercises/log';
 $heading = $heading ?? 'Log exercise';
 $intro = $intro ?? 'Log sets, reps, weight, RPE, goal-counting, and optional notes for a single exercise.';
 $submitLabel = $submitLabel ?? 'Save log';
 $countsRaw = $old['counts_toward_goals'] ?? true;
 $countsTowardGoals = !in_array($countsRaw, [false, 0, '0', '', 'false', 'f', 'no', 'off'], true);
+$recentLogExcludeId = $recentLogExcludeId ?? null;
 ?>
 <section class="page-heading">
     <p class="eyebrow">Workout log</p>
@@ -33,7 +35,7 @@ $countsTowardGoals = !in_array($countsRaw, [false, 0, '0', '', 'false', 'f', 'no
 
     <label>
         <span>Exercise</span>
-        <select name="exercise_id" required>
+        <select name="exercise_id" required data-recent-log-select>
             <option value="">Choose exercise</option>
             <?php foreach ($exercises as $exercise): ?>
                 <?php $id = (string) $exercise['id']; ?>
@@ -43,6 +45,19 @@ $countsTowardGoals = !in_array($countsRaw, [false, 0, '0', '', 'false', 'f', 'no
             <?php endforeach; ?>
         </select>
     </label>
+
+    <section
+        class="estimate-picker recent-log-picker"
+        aria-labelledby="recent-log-picker-heading"
+        data-recent-log-picker
+        data-recent-log-exclude-id="<?=$r->e((string) ($recentLogExcludeId ?? ''))?>"
+    >
+        <div>
+            <p class="eyebrow" id="recent-log-picker-heading">Recent entries</p>
+            <p class="muted small" data-recent-log-status>Choose an exercise to see recent entries.</p>
+        </div>
+        <div class="estimate-options recent-log-options" data-recent-log-options></div>
+    </section>
 
     <label>
         <span>Exercise time</span>

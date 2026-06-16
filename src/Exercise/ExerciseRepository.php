@@ -208,6 +208,44 @@ final class ExerciseRepository {
         return $stmt->fetchAll();
     }
 
+
+
+    /** @return array<int, array<string, mixed>> */
+    public function recentLogsForExercise(int $exerciseId, int $limit = 3, ?int $excludeLogId = null): array {
+        $excludeSql = $excludeLogId === null ? '' : 'AND el.id <> :exclude_log_id';
+
+        $stmt = $this->pdo->prepare(<<<SQL
+            SELECT
+                el.id,
+                el.exercise_id,
+                el.exercise_time,
+                el.sets,
+                el.reps,
+                el.weight,
+                el.rpe,
+                el.counts_toward_goals
+            FROM exercise_log el
+            JOIN exercises e
+                ON e.id = el.exercise_id
+                AND e.user_id = :user_id
+            WHERE el.exercise_id = :exercise_id
+              AND el.user_id = :user_id
+              {$excludeSql}
+            ORDER BY el.exercise_time DESC, el.id DESC
+            LIMIT :limit
+        SQL);
+
+        $stmt->bindValue(':exercise_id', $exerciseId, PDO::PARAM_INT);
+        $stmt->bindValue(':user_id', $this->requireUserId(), PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        if ($excludeLogId !== null) {
+            $stmt->bindValue(':exclude_log_id', $excludeLogId, PDO::PARAM_INT);
+        }
+
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function exists(int $id): bool {
         $stmt = $this->pdo->prepare('SELECT EXISTS(SELECT 1 FROM exercises WHERE id = :id AND user_id = :user_id)');
         $stmt->execute([

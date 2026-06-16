@@ -68,6 +68,10 @@ Current behaviors:
 - Powers goal estimate buttons on the update-goal page:
   - Clicking an estimate fills the `new_value` input.
   - The selected estimate button gets an `is-active` class.
+- Powers recent-log loading on the exercise log form:
+  - Changing the exercise select fetches `GET /exercises/{id}/recent-logs`.
+  - Recent-entry buttons fill sets, reps, weight, RPE, and goal-counting fields without submitting the form.
+  - Editing an existing log excludes that log from the recent-entry list.
 - Adds confirmation prompts to forms with `data-confirm`.
 
 The dashboard uses server-rendered pinned item cards and rows. Goal dashboard cards use CSS circular progress indicators, while muscle group and category rows reuse the shared horizontal `.progress-bar` component.

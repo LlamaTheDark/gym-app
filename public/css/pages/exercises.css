@@ -83,3 +83,16 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+.recent-log-picker {
+    margin-top: -0.15rem;
+}
+
+.recent-log-options:empty {
+    display: none;
+}
+
+.recent-log-option .estimate-option-result {
+    color: var(--muted);
+    font-size: 0.95rem;
+}

@@ -122,6 +122,17 @@ final class ExerciseController {
         }
     }
 
+
+
+    public function recentLogs(Request $request, string $id): void {
+        $excludeLogId = $request->input('exclude_log_id');
+        $excludeLogId = is_numeric($excludeLogId) && (int) $excludeLogId > 0 ? (int) $excludeLogId : null;
+
+        Response::json([
+            'logs' => $this->service->recentLogsForExercise((int) $id, $excludeLogId),
+        ]);
+    }
+
     public function createLog(Request $request): void {
         $this->renderer->render('exercises/log-exercise', [
             ...$this->service->logFormData(),
@@ -183,6 +194,7 @@ final class ExerciseController {
             'heading' => 'Edit exercise log',
             'intro' => 'Update the exercise, time, sets, reps, weight, RPE, goal-counting, or note for this log entry.',
             'submitLabel' => 'Update log',
+            'recentLogExcludeId' => (int) $id,
         ]);
     }
 
@@ -203,6 +215,7 @@ final class ExerciseController {
                 'heading' => 'Edit exercise log',
                 'intro' => 'Update the exercise, time, sets, reps, weight, RPE, goal-counting, or note for this log entry.',
                 'submitLabel' => 'Update log',
+                'recentLogExcludeId' => (int) $id,
             ]);
         } catch (Throwable $e) {
             $this->renderer->render('exercises/log-exercise', [
@@ -214,6 +227,7 @@ final class ExerciseController {
                 'heading' => 'Edit exercise log',
                 'intro' => 'Update the exercise, time, sets, reps, weight, RPE, goal-counting, or note for this log entry.',
                 'submitLabel' => 'Update log',
+                'recentLogExcludeId' => (int) $id,
             ]);
         }
     }

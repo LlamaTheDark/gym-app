@@ -29,6 +29,7 @@ Most routes are protected by `AuthMiddleware::requireAuth`. Public routes are li
 | `GET` | `/exercises` | `ExerciseController::index` | Show the exercise library. |
 | `GET` | `/exercises/create` | `ExerciseController::create` | Show the exercise creation form. |
 | `POST` | `/exercises` | `ExerciseController::store` | Create an exercise. |
+| `GET` | `/exercises/{id}/recent-logs` | `ExerciseController::recentLogs` | Return recent log entries for the selected exercise as JSON. |
 | `GET` | `/exercises/{id}/edit` | `ExerciseController::edit` | Show the exercise edit form. |
 | `POST` | `/exercises/{id}/update` | `ExerciseController::update` | Update an exercise. |
 | `GET` | `/exercises/log` | `ExerciseController::createLog` | Show the exercise log form. |
