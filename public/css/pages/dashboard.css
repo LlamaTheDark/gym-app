@@ -1,0 +1,223 @@
+.dashboard-heading {
+    margin-bottom: 1rem;
+}
+
+.dashboard-empty .action-row {
+    justify-content: center;
+}
+
+.dashboard-section {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.15rem;
+}
+
+.section-heading-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 0.15rem;
+}
+
+.section-heading-row h2 {
+    margin: 0;
+    color: var(--accent-strong);
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+}
+
+.dashboard-goal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.dashboard-goal-card {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.dashboard-goal-link {
+    display: grid;
+    gap: 0.75rem;
+    min-height: 100%;
+    padding: 0.85rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.dashboard-goal-link:hover,
+.dashboard-goal-link:focus-visible {
+    background: var(--surface-muted);
+    text-decoration: none;
+}
+
+.dashboard-goal-copy {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.dashboard-goal-copy h2 {
+    margin: 0;
+    color: var(--accent-strong);
+    font-size: 1rem;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+}
+
+.dashboard-goal-copy p {
+    margin: 0;
+}
+
+.dashboard-goal-value {
+    color: var(--accent-strong);
+    font-size: 1.1rem;
+    font-weight: 850;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+}
+
+.dashboard-goal-value span {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 750;
+}
+
+.circular-progress {
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: min(6.8rem, 34vw);
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background:
+        radial-gradient(circle closest-side, var(--surface) 68%, transparent 70% 100%),
+        conic-gradient(var(--accent) calc(var(--progress) * 1%), var(--surface-strong) 0);
+    box-shadow: inset 0 0 0 1px rgba(39, 51, 33, 0.06);
+}
+
+.circular-progress span {
+    color: var(--accent-strong);
+    font-size: 1.08rem;
+    font-weight: 900;
+    letter-spacing: -0.045em;
+}
+
+.dashboard-unpin-form {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    z-index: 1;
+    margin: 0;
+}
+
+.dashboard-progress-rows {
+    display: grid;
+    gap: 0.65rem;
+}
+
+.dashboard-progress-row {
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-progress-link {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.85rem 3.6rem 0.85rem 0.85rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.dashboard-progress-link:hover,
+.dashboard-progress-link:focus-visible {
+    background: var(--surface-muted);
+    text-decoration: none;
+}
+
+.dashboard-row-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+}
+
+.dashboard-row-main h3,
+.dashboard-row-main p {
+    margin: 0;
+}
+
+.dashboard-row-main h3 {
+    color: var(--accent-strong);
+    font-size: 1.05rem;
+    letter-spacing: -0.04em;
+    line-height: 1.12;
+}
+
+.dashboard-row-kicker {
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.dashboard-row-main strong {
+    color: var(--accent-strong);
+    font-size: 1.12rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+}
+
+.dashboard-row-main strong span {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 760;
+}
+
+.dashboard-progress-row .progress-bar {
+    height: 0.62rem;
+}
+
+@media (min-width: 640px) {
+    .dashboard-goal-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+    }
+
+    .dashboard-goal-link {
+        padding: 1rem;
+    }
+
+    .dashboard-progress-link {
+        padding: 0.95rem 3.75rem 0.95rem 1rem;
+    }
+}
+
+@media (min-width: 960px) {
+    .dashboard-goal-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 380px) {
+    .dashboard-goal-grid {
+        gap: 0.55rem;
+    }
+
+    .dashboard-goal-link {
+        padding: 0.7rem;
+    }
+
+    .dashboard-goal-copy h2 {
+        font-size: 0.92rem;
+    }
+
+    .dashboard-goal-value {
+        font-size: 1rem;
+    }
+}

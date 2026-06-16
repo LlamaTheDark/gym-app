@@ -31,7 +31,7 @@ Current validation rules:
 
 Muscle groups are created at `GET /muscle-groups/create` and updated at `GET /muscle-groups/{id}/update`.
 
-The progress page at `/muscle-groups` also includes links to create and edit muscle groups, plus a link to manage categories. The page supports display query params: `group=category` groups muscle groups under category headings, and `view=compact` switches from progress cards to compact rows.
+The progress page at `/muscle-groups` also includes links to create and edit muscle groups, plus a link to manage categories. The page supports display query params: `group=category` groups muscle groups under category headings, `category={id}` filters grouped mode to one category, and `view=cards|compact` switches between progress cards and compact rows. Compact rows are the default.
 
 ## Weekly progress calculation
 
@@ -88,15 +88,22 @@ Current validation rules:
 
 Deleting a category removes the category row and its membership rows. It does not delete muscle groups.
 
-The weekly progress page displays category tags on muscle group cards and compact rows. `MuscleGroupRepository::weeklyProgress()` calculates progress first, then uses a separate lateral category aggregation so category joins do not multiply logged set totals. The repository returns category names as both a display string and JSON-backed list; `MuscleGroupService::weeklyProgress()` decodes the list into `category_names` for rendering and grouping.
+The weekly progress page displays category tags on muscle group cards and compact rows. `MuscleGroupRepository::weeklyProgress()` calculates progress first, then uses a separate lateral category aggregation so category joins do not multiply logged set totals. The repository returns category names as a display string and category id/name pairs as a JSON-backed list; `MuscleGroupService::weeklyProgress()` decodes the list into `category_entries` and `category_names` for rendering, grouping, filtering, and dashboard links.
 
 ## Progress page display modes
 
 `MuscleGroupController::progress()` reads two optional query params:
 
 - `group`: `none` or `category`. Invalid values fall back to `none`.
-- `view`: `cards` or `compact`. Invalid values fall back to `cards`.
+- `view`: `cards` or `compact`. Invalid values fall back to `compact`.
 
-Ungrouped card view is the default. Grouped mode uses `MuscleGroupService::groupProgressByCategory()` to build category sections after the normal progress calculation has already completed. Muscle groups with no category appear in an `Uncategorized` section, shown last. Because category membership is many-to-many, a muscle group that belongs to multiple categories appears under each of those categories when grouped.
+Ungrouped compact view is the default. Grouped mode uses `MuscleGroupService::groupProgressByCategory()` to build category sections after the normal progress calculation has already completed. Muscle groups with no category appear in an `Uncategorized` section, shown last. Because category membership is many-to-many, a muscle group that belongs to multiple categories appears under each of those categories when grouped.
 
 Compact view uses the same progress values and the same `.progress-bar` markup as card view, but renders each muscle group as a row instead of a card grid.
+
+
+## Dashboard pins
+
+Muscle groups can be pinned from the muscle group progress page. Muscle group categories can be pinned from the category list. Pinned muscle groups and categories appear on the dashboard below goal cards as compact rows with horizontal progress bars.
+
+A pinned muscle group links to `/muscle-groups?view=compact#muscle-group-{id}`. A pinned category links to `/muscle-groups?group=category&category={id}&view=compact`. Category dashboard progress is the sum of completed sets for member muscle groups divided by the sum of their weekly goals, displayed as a percentage only.

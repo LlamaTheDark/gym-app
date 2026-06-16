@@ -18,7 +18,9 @@ Most routes are protected by `AuthMiddleware::requireAuth`. Public routes are li
 | Method | Path | Handler | Purpose |
 | --- | --- | --- | --- |
 | `POST` | `/logout` | `AuthController::logout` | End the current session. |
-| `GET` | `/` | `HomeController::getHome` | Show the home page. |
+| `GET` | `/` | `HomeController::getHome` | Show the pinned dashboard home page. |
+| `POST` | `/pins` | `DashboardPinController::store` | Pin a goal, muscle group, or muscle group category. |
+| `POST` | `/pins/delete` | `DashboardPinController::delete` | Remove a dashboard pin. |
 
 ## Exercise routes
 
@@ -58,7 +60,7 @@ Most routes are protected by `AuthMiddleware::requireAuth`. Public routes are li
 
 | Method | Path | Handler | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/muscle-groups` | `MuscleGroupController::progress` | Show weekly muscle-group progress. Supports `group=category` and `view=compact` query params. |
+| `GET` | `/muscle-groups` | `MuscleGroupController::progress` | Show weekly muscle-group progress. Supports `group=category`, `category={id}`, and `view=cards|compact` query params. Compact is the default view. |
 | `GET` | `/muscle-groups/progress` | `MuscleGroupController::progress` | Alias for weekly muscle-group progress. Supports the same display query params. |
 | `GET` | `/muscle-groups/create` | `MuscleGroupController::create` | Show the muscle group creation form. |
 | `POST` | `/muscle-groups` | `MuscleGroupController::store` | Create a muscle group. |

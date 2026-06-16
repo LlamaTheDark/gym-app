@@ -4,6 +4,7 @@
 /** @var array<int, array<string, mixed>> $goals */
 /** @var string $status */
 /** @var string $sort */
+/** @var int[] $pinnedGoalIds */
 $statusOptions = ['active' => 'Active', 'archived' => 'Archived', 'retired' => 'Retired', 'all' => 'All'];
 $sortOptions = ['updated' => 'Recently updated', 'name' => 'Name', 'progress' => 'Progress'];
 $icons = [
@@ -12,7 +13,11 @@ $icons = [
     'restore' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h18v13H3V8Z" /><path d="M1 3h22v5H1V3Z" /><path d="M12 18v-7" /><path d="M8.5 14.5L12 11l3.5 3.5" /></svg>',
     'undo' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7v6h6" /><path d="M4 13a8 8 0 1 0 2.35-5.65L4 9.7" /></svg>',
     'delete' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></svg>',
+    'pin' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 17v5" /><path d="M8 3h8l-1 6 4 4v2H5v-2l4-4-1-6Z" /></svg>',
+    'unpin' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 17v5" /><path d="M8 3h8l-1 6 4 4v2H5v-2l4-4-1-6Z" /><path d="M4 4l16 16" /></svg>',
 ];
+$pinnedGoalIdSet = array_flip(array_map('intval', $pinnedGoalIds));
+$redirectTo = $_SERVER['REQUEST_URI'] ?? '/goals';
 ?>
 <section class="page-heading split-heading">
     <div>
@@ -59,15 +64,25 @@ $icons = [
                 $current = $goal['current_value'] === null ? 0 : (float) $goal['current_value'];
                 $target = (float) $goal['goal_value'];
                 $id = (string) $goal['id'];
+                $isPinned = isset($pinnedGoalIdSet[(int) $goal['id']]);
             ?>
             <article class="card progress-card <?=$goal['is_active'] ? '' : 'is-inactive'?>">
                 <div class="card-header-row">
                     <h2><?=$r->e((string) $goal['name'])?></h2>
-                    <?php if ($goal['is_archived']): ?>
-                        <span class="status-badge">Archived</span>
-                    <?php elseif ($goal['is_retired']): ?>
-                        <span class="status-badge success">Retired</span>
-                    <?php endif; ?>
+                    <div class="row-actions">
+                        <?php if ($goal['is_archived']): ?>
+                            <span class="status-badge">Archived</span>
+                        <?php elseif ($goal['is_retired']): ?>
+                            <span class="status-badge success">Retired</span>
+                        <?php endif; ?>
+                        <form method="post" action="<?=$isPinned ? '/pins/delete' : '/pins'?>">
+                            <?=$csrf->field()?>
+                            <input type="hidden" name="type" value="goal">
+                            <input type="hidden" name="id" value="<?=$r->e($id)?>">
+                            <input type="hidden" name="redirect_to" value="<?=$r->e($redirectTo)?>">
+                            <button class="icon-action <?=$isPinned ? 'is-active' : ''?>" type="submit" aria-label="<?=$isPinned ? 'Unpin goal' : 'Pin goal'?>" title="<?=$isPinned ? 'Unpin goal' : 'Pin goal'?>"><?=$isPinned ? $icons['unpin'] : $icons['pin']?></button>
+                        </form>
+                    </div>
                 </div>
 
                 <p class="big-number"><?=number_format($current, 1)?> <span>/ <?=number_format($target, 1)?></span></p>

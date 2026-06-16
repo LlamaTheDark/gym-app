@@ -111,3 +111,8 @@ Supported RPE keys are:
 - `all`
 
 The default grouping is by goal name. Week grouping currently uses `monday this week`.
+
+
+## Dashboard pins
+
+Goals can be pinned from the goal list with the icon action in each goal card header. Pinned goals appear on the dashboard as cards with circular progress indicators. Dashboard goal cards link to `/goals/{id}/update`, which is the goal progress update page.

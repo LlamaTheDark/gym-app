@@ -22,6 +22,7 @@ Gym Tracker is a plain PHP web app with a small custom HTTP layer. It does not u
 The code is grouped into feature directories under `src/`:
 
 - `src/Auth/`
+- `src/Dashboard/`
 - `src/Exercise/`
 - `src/Goal/`
 - `src/Home/`

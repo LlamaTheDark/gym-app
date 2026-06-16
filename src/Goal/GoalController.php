@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Goal;
 
 use App\Auth\AuthSession;
+use App\Dashboard\DashboardPinRepository;
 use App\Exercise\ExerciseRepository;
 use App\Shared\Database\Database;
 use App\Shared\Http\Csrf;
@@ -17,6 +18,7 @@ use App\Shared\View\Renderer;
 final class GoalController {
     private Renderer $renderer;
     private GoalService $service;
+    private DashboardPinRepository $pins;
     private Csrf $csrf;
     private Flash $flash;
 
@@ -29,6 +31,7 @@ final class GoalController {
             new GoalRepository($pdo, $userId),
             new ExerciseRepository($pdo, $userId),
         );
+        $this->pins = new DashboardPinRepository($pdo, $userId);
         $this->csrf = Csrf::make();
         $this->flash = new Flash();
     }
@@ -41,6 +44,7 @@ final class GoalController {
 
         $this->renderer->render('goals/view-goals', [
             ...$data,
+            'pinnedGoalIds' => $this->pins->pinnedIds('goal'),
             'csrf' => $this->csrf,
         ]);
     }

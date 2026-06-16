@@ -18,6 +18,7 @@ require_once __DIR__ . '/../bootstrap/autoload.php';
 
 use App\Auth\AuthController;
 use App\Auth\AuthMiddleware;
+use App\Dashboard\DashboardPinController;
 use App\Exercise\ExerciseController;
 use App\Goal\GoalController;
 use App\Home\HomeController;
@@ -37,6 +38,8 @@ $router->post('/register', [AuthController::class, 'register']);
 $router->post('/logout', [AuthController::class, 'logout'], $auth);
 
 $router->get('/', [HomeController::class, 'getHome'], $auth);
+$router->post('/pins', [DashboardPinController::class, 'store'], $auth);
+$router->post('/pins/delete', [DashboardPinController::class, 'delete'], $auth);
 
 $router->get('/exercises', [ExerciseController::class, 'index'], $auth);
 $router->get('/exercises/create', [ExerciseController::class, 'create'], $auth);

@@ -23,7 +23,7 @@ The main layout is `views/templates/basic.html.php`. It provides:
 | Path | Purpose |
 | --- | --- |
 | `views/auth/` | Login and registration forms. |
-| `views/home/` | Authenticated landing page. |
+| `views/home/` | Authenticated dashboard landing page. |
 | `views/exercises/` | Exercise library, exercise form, exercise log form, and exercise log list. |
 | `views/goals/` | Goal list, goal creation/edit forms, progress update form, and goal log list. |
 | `views/musclegroups/` | Muscle group forms, weekly progress page, category list, and category form. |
@@ -45,6 +45,7 @@ The app uses multiple linked CSS files from `public/css/`.
 | `components/filters.css` | Filter bar styles. |
 | `components/notices.css` | Flash and notice styles. |
 | `pages/auth.css` | Auth page-specific styles. |
+| `pages/dashboard.css` | Dashboard-specific styles, including pinned goal cards, circular progress indicators, and dashboard progress rows. |
 | `pages/exercises.css` | Exercise page-specific styles, including set-credit controls and compact logs. |
 | `pages/goals.css` | Goal page-specific styles, including progress cards and estimate options. |
 | `pages/muscle-groups.css` | Muscle group page-specific styles, including category tags, grouped sections, and compact progress rows. |
@@ -68,5 +69,7 @@ Current behaviors:
   - Clicking an estimate fills the `new_value` input.
   - The selected estimate button gets an `is-active` class.
 - Adds confirmation prompts to forms with `data-confirm`.
+
+The dashboard uses server-rendered pinned item cards and rows. Goal dashboard cards use CSS circular progress indicators, while muscle group and category rows reuse the shared horizontal `.progress-bar` component.
 
 The muscle-group progress page uses server-rendered query-param controls for display mode. Selects marked with `data-auto-submit` let the user switch between ungrouped/grouped and card/compact layouts without a separate JavaScript state system.

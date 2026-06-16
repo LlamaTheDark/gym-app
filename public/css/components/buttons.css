@@ -221,3 +221,9 @@ button.button:active,
         width: auto;
     }
 }
+
+.icon-action.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}

@@ -13,6 +13,7 @@ This documentation is written for a developer who has not seen the project befor
 - [Frontend](frontend.md) describes templates, CSS organization, and JavaScript behavior.
 - [Development workflow](development.md) explains the included scripts, Make targets, and required environment variables.
 - Feature docs:
+  - [Dashboard and pins](features/dashboard.md)
   - [Exercises and exercise logs](features/exercises.md)
   - [Goals](features/goals.md)
   - [Muscle groups and weekly progress](features/muscle-groups.md)
@@ -36,6 +37,7 @@ The app is organized around authenticated users. Most application tables include
 
 The main user-facing features are:
 
+- A dashboard, where users pin goals, muscle groups, and muscle group categories for quick progress checks.
 - An exercise library, where each exercise is linked to one or more muscle groups with a configurable set-credit value.
 - An exercise log, where users record exercise, time, sets, reps, weight, RPE, notes, and whether the entry counts toward weekly muscle-group goals.
 - Goals, where users track progress toward a target value using an append-only progress log.

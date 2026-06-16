@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MuscleGroup;
 
 use App\Auth\AuthSession;
+use App\Dashboard\DashboardPinRepository;
 use App\Shared\Database\Database;
 use App\Shared\Http\Csrf;
 use App\Shared\Http\Flash;
@@ -17,6 +18,7 @@ use Throwable;
 final class MuscleGroupCategoryController {
     private Renderer $renderer;
     private MuscleGroupCategoryService $service;
+    private DashboardPinRepository $pins;
     private Csrf $csrf;
     private Flash $flash;
 
@@ -29,6 +31,7 @@ final class MuscleGroupCategoryController {
             new MuscleGroupCategoryRepository($pdo, $userId),
             new MuscleGroupRepository($pdo, $userId),
         );
+        $this->pins = new DashboardPinRepository($pdo, $userId);
         $this->csrf = Csrf::make();
         $this->flash = new Flash();
     }
@@ -36,6 +39,7 @@ final class MuscleGroupCategoryController {
     public function index(Request $request): void {
         $this->renderer->render('musclegroups/view-muscle-group-categories', [
             'categories' => $this->service->all(),
+            'pinnedCategoryIds' => $this->pins->pinnedIds('muscle_group_category'),
             'csrf' => $this->csrf,
         ]);
     }

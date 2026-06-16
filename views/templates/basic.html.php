@@ -23,6 +23,7 @@ $isActive = static fn (string $prefix): string => $path === $prefix || str_start
     <link rel="stylesheet" href="/css/components/filters.css">
     <link rel="stylesheet" href="/css/components/notices.css">
     <link rel="stylesheet" href="/css/pages/auth.css">
+    <link rel="stylesheet" href="/css/pages/dashboard.css">
     <link rel="stylesheet" href="/css/pages/exercises.css">
     <link rel="stylesheet" href="/css/pages/goals.css">
     <link rel="stylesheet" href="/css/pages/muscle-groups.css">
@@ -34,6 +35,7 @@ $isActive = static fn (string $prefix): string => $path === $prefix || str_start
     <a class="brand" href="/">Gym Tracker</a>
     <?php if ($isLoggedIn): ?>
         <nav class="site-nav" aria-label="Main navigation">
+            <a href="/"<?=$isActive('/')?>>Dashboard</a>
             <a href="/exercises"<?=$isActive('/exercises')?>>Exercises</a>
             <a href="/exercise-log"<?=$isActive('/exercise-log')?>>Exercise Log</a>
             <a href="/goals"<?=$isActive('/goals')?>>Goals</a>

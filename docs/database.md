@@ -151,6 +151,20 @@ Join table connecting muscle groups to muscle group categories.
 
 The primary key is `(muscle_group_id, category_id)`. The table also has an index on `category_id`.
 
+### `dashboard_pins`
+
+Stores user-owned dashboard pins for goals, muscle groups, and muscle group categories.
+
+| Column | Notes |
+| --- | --- |
+| `id` | Serial primary key. |
+| `user_id` | Required reference to `users(id)` with cascade delete. Indexed with type. |
+| `pinnable_type` | Required type string constrained to `goal`, `muscle_group`, or `muscle_group_category`. |
+| `pinnable_id` | Required id of the pinned item. |
+| `created_at` | Defaults to current timestamp and controls default dashboard ordering. |
+
+There is a unique index on `(user_id, pinnable_type, pinnable_id)` to prevent duplicate pins. The table is polymorphic, so item ownership is enforced in PHP before a pin is created. Dashboard queries join against the target tables and ignore pins whose target item no longer exists.
+
 ## Tables with current PHP usage
 
 The current PHP application code uses these tables directly:
@@ -165,3 +179,4 @@ The current PHP application code uses these tables directly:
 - `exercise_log`
 - `goals`
 - `goals_log`
+- `dashboard_pins`

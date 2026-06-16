@@ -43,7 +43,8 @@ final class MuscleGroupService {
             $remaining = max(0, $goal - $completed);
             $percent = $goal > 0 ? min(100, (int) round(($completed / $goal) * 100)) : 0;
 
-            $row['category_names'] = $this->decodeCategoryNames((string) ($row['categories_json'] ?? '[]'));
+            $row['category_entries'] = $this->decodeCategoryEntries((string) ($row['categories_json'] ?? '[]'));
+            $row['category_names'] = array_map(fn (array $entry): string => $entry['name'], $row['category_entries']);
             $row['sets_completed'] = $completed;
             $row['sets_completed_display'] = $this->formatSets($completed);
             $row['sets_remaining'] = $remaining;
@@ -56,38 +57,62 @@ final class MuscleGroupService {
 
     /**
      * @param array<int, array<string, mixed>> $progress
-     * @return array<int, array{name: string, groups: array<int, array<string, mixed>>, is_uncategorized: bool}>
+     * @return array<int, array{id: ?int, name: string, groups: array<int, array<string, mixed>>, is_uncategorized: bool}>
      */
-    public function groupProgressByCategory(array $progress): array {
+    public function groupProgressByCategory(array $progress, ?int $selectedCategoryId = null, ?string $selectedCategoryName = null): array {
         $grouped = [];
         $uncategorized = [];
 
         foreach ($progress as $group) {
-            $categoryNames = $group['category_names'] ?? [];
-            if (!is_array($categoryNames) || $categoryNames === []) {
-                $uncategorized[] = $group;
+            $categoryEntries = $group['category_entries'] ?? [];
+            if (!is_array($categoryEntries) || $categoryEntries === []) {
+                if ($selectedCategoryId === null) {
+                    $uncategorized[] = $group;
+                }
                 continue;
             }
 
-            foreach ($categoryNames as $categoryName) {
-                $name = (string) $categoryName;
-                $grouped[$name][] = $group;
+            foreach ($categoryEntries as $categoryEntry) {
+                if (!is_array($categoryEntry)) {
+                    continue;
+                }
+
+                $id = (int) ($categoryEntry['id'] ?? 0);
+                $name = (string) ($categoryEntry['name'] ?? '');
+                if ($id <= 0 || $name === '') {
+                    continue;
+                }
+
+                if ($selectedCategoryId !== null && $id !== $selectedCategoryId) {
+                    continue;
+                }
+
+                $grouped[$id] ??= [
+                    'id' => $id,
+                    'name' => $name,
+                    'groups' => [],
+                    'is_uncategorized' => false,
+                ];
+                $grouped[$id]['groups'][] = $group;
             }
         }
 
-        uksort($grouped, 'strnatcasecmp');
+        uasort($grouped, fn (array $a, array $b): int => strnatcasecmp((string) $a['name'], (string) $b['name']));
 
-        $sections = [];
-        foreach ($grouped as $categoryName => $groups) {
-            $sections[] = [
-                'name' => $categoryName,
-                'groups' => $groups,
+        $sections = array_values($grouped);
+
+        if ($selectedCategoryId !== null && $selectedCategoryName !== null && $sections === []) {
+            return [[
+                'id' => $selectedCategoryId,
+                'name' => $selectedCategoryName,
+                'groups' => [],
                 'is_uncategorized' => false,
-            ];
+            ]];
         }
 
-        if ($uncategorized !== []) {
+        if ($selectedCategoryId === null && $uncategorized !== []) {
             $sections[] = [
+                'id' => null,
                 'name' => 'Uncategorized',
                 'groups' => $uncategorized,
                 'is_uncategorized' => true,
@@ -101,14 +126,29 @@ final class MuscleGroupService {
         return rtrim(rtrim(number_format($sets, 2, '.', ''), '0'), '.');
     }
 
-    /** @return string[] */
-    private function decodeCategoryNames(string $json): array {
+    /** @return array<int, array{id: int, name: string}> */
+    private function decodeCategoryEntries(string $json): array {
         $decoded = json_decode($json, true);
         if (!is_array($decoded)) {
             return [];
         }
 
-        return array_values(array_filter(array_map('strval', $decoded), fn (string $name): bool => $name !== ''));
+        $entries = [];
+        foreach ($decoded as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+
+            $id = (int) ($entry['id'] ?? 0);
+            $name = trim((string) ($entry['name'] ?? ''));
+            if ($id <= 0 || $name === '') {
+                continue;
+            }
+
+            $entries[] = ['id' => $id, 'name' => $name];
+        }
+
+        return $entries;
     }
 
     /** @param array<string, mixed> $input @return array{0: string, 1: int} */
