@@ -26,7 +26,7 @@ The main layout is `views/templates/basic.html.php`. It provides:
 | `views/home/` | Authenticated landing page. |
 | `views/exercises/` | Exercise library, exercise form, exercise log form, and exercise log list. |
 | `views/goals/` | Goal list, goal creation/edit forms, progress update form, and goal log list. |
-| `views/musclegroups/` | Muscle group form and weekly progress page. |
+| `views/musclegroups/` | Muscle group forms, weekly progress page, category list, and category form. |
 | `views/templates/` | Shared layout templates. |
 
 ## CSS organization
@@ -47,7 +47,7 @@ The app uses multiple linked CSS files from `public/css/`.
 | `pages/auth.css` | Auth page-specific styles. |
 | `pages/exercises.css` | Exercise page-specific styles, including set-credit controls and compact logs. |
 | `pages/goals.css` | Goal page-specific styles, including progress cards and estimate options. |
-| `pages/muscle-groups.css` | Muscle group page-specific styles. |
+| `pages/muscle-groups.css` | Muscle group page-specific styles, including category tags, grouped sections, and compact progress rows. |
 | `app.css` | Present but currently only contains a comment. |
 
 The layout template links these files individually rather than bundling them.
@@ -68,3 +68,5 @@ Current behaviors:
   - Clicking an estimate fills the `new_value` input.
   - The selected estimate button gets an `is-active` class.
 - Adds confirmation prompts to forms with `data-confirm`.
+
+The muscle-group progress page uses server-rendered query-param controls for display mode. Selects marked with `data-auto-submit` let the user switch between ungrouped/grouped and card/compact layouts without a separate JavaScript state system.

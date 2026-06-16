@@ -58,8 +58,8 @@ Most routes are protected by `AuthMiddleware::requireAuth`. Public routes are li
 
 | Method | Path | Handler | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/muscle-groups` | `MuscleGroupController::progress` | Show weekly muscle-group progress. |
-| `GET` | `/muscle-groups/progress` | `MuscleGroupController::progress` | Alias for weekly muscle-group progress. |
+| `GET` | `/muscle-groups` | `MuscleGroupController::progress` | Show weekly muscle-group progress. Supports `group=category` and `view=compact` query params. |
+| `GET` | `/muscle-groups/progress` | `MuscleGroupController::progress` | Alias for weekly muscle-group progress. Supports the same display query params. |
 | `GET` | `/muscle-groups/create` | `MuscleGroupController::create` | Show the muscle group creation form. |
 | `POST` | `/muscle-groups` | `MuscleGroupController::store` | Create a muscle group. |
 | `GET` | `/muscle-groups/{id}/update` | `MuscleGroupController::edit` | Show the muscle group update form. |

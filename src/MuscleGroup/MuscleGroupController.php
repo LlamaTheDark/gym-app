@@ -29,8 +29,15 @@ final class MuscleGroupController {
     }
 
     public function progress(Request $request): void {
+        $groupMode = $request->input('group', 'none') === 'category' ? 'category' : 'none';
+        $viewMode = $request->input('view', 'cards') === 'compact' ? 'compact' : 'cards';
+        $progress = $this->service->weeklyProgress();
+
         $this->renderer->render('musclegroups/view-muscle-group-progress', [
-            'progress' => $this->service->weeklyProgress(),
+            'progress' => $progress,
+            'groupedProgress' => $groupMode === 'category' ? $this->service->groupProgressByCategory($progress) : [],
+            'groupMode' => $groupMode,
+            'viewMode' => $viewMode,
             'muscleGroups' => $this->service->all(),
         ]);
     }

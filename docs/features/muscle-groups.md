@@ -31,7 +31,7 @@ Current validation rules:
 
 Muscle groups are created at `GET /muscle-groups/create` and updated at `GET /muscle-groups/{id}/update`.
 
-The progress page at `/muscle-groups` also includes links to create and edit muscle groups, plus a link to manage categories.
+The progress page at `/muscle-groups` also includes links to create and edit muscle groups, plus a link to manage categories. The page supports display query params: `group=category` groups muscle groups under category headings, and `view=compact` switches from progress cards to compact rows.
 
 ## Weekly progress calculation
 
@@ -88,4 +88,15 @@ Current validation rules:
 
 Deleting a category removes the category row and its membership rows. It does not delete muscle groups.
 
-The weekly progress page displays category tags on muscle group cards. `MuscleGroupRepository::weeklyProgress()` calculates progress first, then uses a separate lateral category aggregation so category joins do not multiply logged set totals.
+The weekly progress page displays category tags on muscle group cards and compact rows. `MuscleGroupRepository::weeklyProgress()` calculates progress first, then uses a separate lateral category aggregation so category joins do not multiply logged set totals. The repository returns category names as both a display string and JSON-backed list; `MuscleGroupService::weeklyProgress()` decodes the list into `category_names` for rendering and grouping.
+
+## Progress page display modes
+
+`MuscleGroupController::progress()` reads two optional query params:
+
+- `group`: `none` or `category`. Invalid values fall back to `none`.
+- `view`: `cards` or `compact`. Invalid values fall back to `cards`.
+
+Ungrouped card view is the default. Grouped mode uses `MuscleGroupService::groupProgressByCategory()` to build category sections after the normal progress calculation has already completed. Muscle groups with no category appear in an `Uncategorized` section, shown last. Because category membership is many-to-many, a muscle group that belongs to multiple categories appears under each of those categories when grouped.
+
+Compact view uses the same progress values and the same `.progress-bar` markup as card view, but renders each muscle group as a row instead of a card grid.

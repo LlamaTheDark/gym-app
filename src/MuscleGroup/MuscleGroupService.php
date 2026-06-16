@@ -43,6 +43,7 @@ final class MuscleGroupService {
             $remaining = max(0, $goal - $completed);
             $percent = $goal > 0 ? min(100, (int) round(($completed / $goal) * 100)) : 0;
 
+            $row['category_names'] = $this->decodeCategoryNames((string) ($row['categories_json'] ?? '[]'));
             $row['sets_completed'] = $completed;
             $row['sets_completed_display'] = $this->formatSets($completed);
             $row['sets_remaining'] = $remaining;
@@ -53,8 +54,61 @@ final class MuscleGroupService {
         }, $this->muscleGroups->weeklyProgress());
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $progress
+     * @return array<int, array{name: string, groups: array<int, array<string, mixed>>, is_uncategorized: bool}>
+     */
+    public function groupProgressByCategory(array $progress): array {
+        $grouped = [];
+        $uncategorized = [];
+
+        foreach ($progress as $group) {
+            $categoryNames = $group['category_names'] ?? [];
+            if (!is_array($categoryNames) || $categoryNames === []) {
+                $uncategorized[] = $group;
+                continue;
+            }
+
+            foreach ($categoryNames as $categoryName) {
+                $name = (string) $categoryName;
+                $grouped[$name][] = $group;
+            }
+        }
+
+        uksort($grouped, 'strnatcasecmp');
+
+        $sections = [];
+        foreach ($grouped as $categoryName => $groups) {
+            $sections[] = [
+                'name' => $categoryName,
+                'groups' => $groups,
+                'is_uncategorized' => false,
+            ];
+        }
+
+        if ($uncategorized !== []) {
+            $sections[] = [
+                'name' => 'Uncategorized',
+                'groups' => $uncategorized,
+                'is_uncategorized' => true,
+            ];
+        }
+
+        return $sections;
+    }
+
     private function formatSets(float $sets): string {
         return rtrim(rtrim(number_format($sets, 2, '.', ''), '0'), '.');
+    }
+
+    /** @return string[] */
+    private function decodeCategoryNames(string $json): array {
+        $decoded = json_decode($json, true);
+        if (!is_array($decoded)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map('strval', $decoded), fn (string $name): bool => $name !== ''));
     }
 
     /** @param array<string, mixed> $input @return array{0: string, 1: int} */

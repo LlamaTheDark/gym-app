@@ -87,10 +87,13 @@ final class MuscleGroupRepository {
                 p.name,
                 p.weekly_goal,
                 p.sets_completed,
-                COALESCE(categories.names, '') AS categories
+                COALESCE(categories.names, '') AS categories,
+                COALESCE(categories.names_json, '[]') AS categories_json
             FROM progress p
             LEFT JOIN LATERAL (
-                SELECT string_agg(c.name, ', ' ORDER BY c.name) AS names
+                SELECT
+                    string_agg(c.name, ', ' ORDER BY c.name) AS names,
+                    COALESCE(json_agg(c.name ORDER BY c.name), '[]'::json)::text AS names_json
                 FROM muscle_group_category_memberships m
                 JOIN muscle_group_categories c
                     ON c.id = m.category_id
