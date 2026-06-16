@@ -33,9 +33,17 @@ $recentLogExcludeId = $recentLogExcludeId ?? null;
 <form class="card form-card" method="post" action="<?=$r->e($formAction)?>">
     <?=$csrf->field()?>
 
-    <label>
-        <span>Exercise</span>
-        <select name="exercise_id" required data-recent-log-select>
+    <div class="field">
+        <label for="exercise-log-exercise">Exercise</label>
+        <select
+            id="exercise-log-exercise"
+            name="exercise_id"
+            required
+            data-recent-log-select
+            data-search-select
+            data-search-select-placeholder="Search exercises"
+            data-search-select-empty="No exercises found."
+        >
             <option value="">Choose exercise</option>
             <?php foreach ($exercises as $exercise): ?>
                 <?php $id = (string) $exercise['id']; ?>
@@ -44,7 +52,7 @@ $recentLogExcludeId = $recentLogExcludeId ?? null;
                 </option>
             <?php endforeach; ?>
         </select>
-    </label>
+    </div>
 
     <section
         class="estimate-picker recent-log-picker"

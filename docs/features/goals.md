@@ -79,7 +79,7 @@ Sorting is performed in PHP after goals are loaded and computed fields are added
 
 ## Linked exercises and one-rep-max estimates
 
-Goals can optionally link to an exercise. When updating progress for a linked goal, `GoalService::recentEstimateOptionsForGoal()` fetches up to five recent estimatable logs for the linked exercise.
+Goals can optionally link to an exercise. The linked-exercise field on the create/edit forms is enhanced into a searchable dropdown when JavaScript is available, while the original select remains the submitted field and fallback control. When updating progress for a linked goal, `GoalService::recentEstimateOptionsForGoal()` fetches up to five recent estimatable logs for the linked exercise.
 
 A log can be used for an estimate when:
 

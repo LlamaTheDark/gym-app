@@ -82,6 +82,307 @@
 
 
 
+    const closeSearchSelect = (wrapper) => {
+        const menu = wrapper.querySelector('[data-search-select-menu]');
+        const input = wrapper.querySelector('[data-search-select-search]');
+        if (!menu || !input) return;
+
+        menu.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+    };
+
+    const closeOtherSearchSelects = (currentWrapper) => {
+        document.querySelectorAll('[data-search-select-wrapper]').forEach((wrapper) => {
+            if (wrapper !== currentWrapper) {
+                closeSearchSelect(wrapper);
+            }
+        });
+    };
+
+    const initSearchSelects = () => {
+        document.querySelectorAll('select[data-search-select]').forEach((select, index) => {
+            if (select.dataset.searchSelectEnhanced === 'true') return;
+
+            const wrapper = document.createElement('div');
+            const control = document.createElement('div');
+            const input = document.createElement('input');
+            const toggle = document.createElement('button');
+            const menu = document.createElement('div');
+            const optionsWrap = document.createElement('div');
+            const required = select.required;
+            const listId = `${select.id || `search-select-${index}`}-options`;
+            let activeIndex = -1;
+            let visibleOptions = [];
+            let searchQuery = '';
+            let skipNextSelectSync = false;
+
+            select.dataset.searchSelectEnhanced = 'true';
+            select.dataset.searchSelectRequired = required ? 'true' : 'false';
+            select.required = false;
+            select.classList.add('search-select-native');
+            select.setAttribute('aria-hidden', 'true');
+            select.tabIndex = -1;
+
+            wrapper.className = 'search-select';
+            wrapper.dataset.searchSelectWrapper = 'true';
+            control.className = 'search-select-control';
+
+            input.type = 'search';
+            input.className = 'search-select-input';
+            input.dataset.searchSelectSearch = 'true';
+            input.placeholder = select.dataset.searchSelectPlaceholder || 'Search options';
+            input.autocomplete = 'off';
+            input.spellcheck = false;
+            input.disabled = select.disabled;
+            input.required = required;
+            input.setAttribute('role', 'combobox');
+            input.setAttribute('aria-expanded', 'false');
+            input.setAttribute('aria-autocomplete', 'list');
+            input.setAttribute('aria-controls', listId);
+
+            toggle.type = 'button';
+            toggle.className = 'search-select-toggle';
+            toggle.textContent = '⌄';
+            toggle.disabled = select.disabled;
+            toggle.setAttribute('aria-label', 'Show options');
+            toggle.setAttribute('aria-controls', listId);
+
+            menu.className = 'search-select-menu';
+            menu.hidden = true;
+            menu.dataset.searchSelectMenu = 'true';
+            optionsWrap.className = 'search-select-options';
+            optionsWrap.id = listId;
+            optionsWrap.setAttribute('role', 'listbox');
+
+            menu.append(optionsWrap);
+            control.append(input, toggle);
+            select.parentNode.insertBefore(wrapper, select);
+            wrapper.append(select, control, menu);
+
+            const allOptions = () => Array.from(select.options)
+                .filter((option) => !option.disabled)
+                .map((option) => ({
+                    value: option.value,
+                    label: option.textContent.trim(),
+                    isBlank: option.value === '',
+                }));
+
+            const selectedOption = () => {
+                const option = select.selectedOptions[0];
+                if (!option) return null;
+
+                return {
+                    value: option.value,
+                    label: option.textContent.trim(),
+                    isBlank: option.value === '',
+                };
+            };
+
+            const selectedInputValue = () => {
+                const option = selectedOption();
+                if (!option) return '';
+                if (option.isBlank) return '';
+
+                return option.label;
+            };
+
+            const updateValidity = () => {
+                if (!required) {
+                    input.setCustomValidity('');
+                    return true;
+                }
+
+                const isValid = select.value !== '';
+                input.setCustomValidity(isValid ? '' : 'Please choose an exercise.');
+                return isValid;
+            };
+
+            const dispatchSelectChange = () => {
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            };
+
+            const setActiveIndex = (nextIndex) => {
+                activeIndex = nextIndex;
+                optionsWrap.querySelectorAll('[data-search-select-option]').forEach((button, buttonIndex) => {
+                    const active = buttonIndex === activeIndex;
+                    button.classList.toggle('is-active', active);
+                    if (active) {
+                        button.scrollIntoView({ block: 'nearest' });
+                    }
+                });
+            };
+
+            const optionMatches = (option, query) => {
+                if (required && option.isBlank) return false;
+                if (!query) return true;
+
+                return option.label.toLowerCase().includes(query.toLowerCase());
+            };
+
+            const renderOptions = () => {
+                visibleOptions = allOptions().filter((option) => optionMatches(option, searchQuery));
+                optionsWrap.replaceChildren();
+                activeIndex = visibleOptions.length ? 0 : -1;
+
+                if (!visibleOptions.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'search-select-empty';
+                    empty.textContent = select.dataset.searchSelectEmpty || 'No options found.';
+                    optionsWrap.append(empty);
+                    return;
+                }
+
+                visibleOptions.forEach((option, optionIndex) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'search-select-option';
+                    button.dataset.searchSelectOption = 'true';
+                    button.textContent = option.label;
+                    button.setAttribute('role', 'option');
+                    button.setAttribute('aria-selected', select.value === option.value ? 'true' : 'false');
+                    button.classList.toggle('is-selected', select.value === option.value);
+                    button.classList.toggle('is-active', optionIndex === activeIndex);
+
+                    button.addEventListener('mousedown', (event) => {
+                        event.preventDefault();
+                    });
+                    button.addEventListener('click', () => {
+                        select.value = option.value;
+                        input.value = selectedInputValue();
+                        searchQuery = '';
+                        updateValidity();
+                        renderOptions();
+                        closeSearchSelect(wrapper);
+                        dispatchSelectChange();
+                        input.focus();
+                    });
+
+                    optionsWrap.append(button);
+                });
+            };
+
+            const openMenu = () => {
+                if (select.disabled) return;
+
+                closeOtherSearchSelects(wrapper);
+                if (input.value === selectedInputValue()) {
+                    searchQuery = '';
+                }
+                renderOptions();
+                menu.hidden = false;
+                input.setAttribute('aria-expanded', 'true');
+            };
+
+            const syncInputFromSelect = () => {
+                input.value = selectedInputValue();
+                searchQuery = '';
+                updateValidity();
+                renderOptions();
+            };
+
+            input.value = selectedInputValue();
+            updateValidity();
+
+            input.addEventListener('focus', openMenu);
+            input.addEventListener('input', () => {
+                searchQuery = input.value.trim();
+
+                if (input.value !== selectedInputValue() && select.value !== '') {
+                    skipNextSelectSync = true;
+                    select.value = '';
+                    dispatchSelectChange();
+                }
+
+                updateValidity();
+                openMenu();
+                renderOptions();
+            });
+
+            input.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    closeSearchSelect(wrapper);
+                    return;
+                }
+
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    openMenu();
+                    if (visibleOptions.length) {
+                        setActiveIndex(Math.min(activeIndex + 1, visibleOptions.length - 1));
+                    }
+                    return;
+                }
+
+                if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    openMenu();
+                    if (visibleOptions.length) {
+                        setActiveIndex(Math.max(activeIndex - 1, 0));
+                    }
+                    return;
+                }
+
+                if (event.key === 'Enter' && !menu.hidden) {
+                    event.preventDefault();
+                    const option = visibleOptions[activeIndex];
+                    if (!option) return;
+
+                    select.value = option.value;
+                    input.value = selectedInputValue();
+                    searchQuery = '';
+                    updateValidity();
+                    renderOptions();
+                    closeSearchSelect(wrapper);
+                    dispatchSelectChange();
+                }
+            });
+
+            toggle.addEventListener('click', () => {
+                if (menu.hidden) {
+                    openMenu();
+                    input.focus();
+                } else {
+                    closeSearchSelect(wrapper);
+                }
+            });
+
+            select.addEventListener('change', () => {
+                if (skipNextSelectSync) {
+                    skipNextSelectSync = false;
+                    updateValidity();
+                    renderOptions();
+                    return;
+                }
+
+                syncInputFromSelect();
+            });
+
+            select.form?.addEventListener('reset', () => {
+                window.setTimeout(syncInputFromSelect, 0);
+            });
+
+            select.form?.addEventListener('submit', (event) => {
+                if (updateValidity()) return;
+
+                event.preventDefault();
+                openMenu();
+                input.focus();
+                input.reportValidity();
+            });
+        });
+    };
+
+    initSearchSelects();
+
+    document.addEventListener('click', (event) => {
+        document.querySelectorAll('[data-search-select-wrapper]').forEach((wrapper) => {
+            if (!wrapper.contains(event.target)) {
+                closeSearchSelect(wrapper);
+            }
+        });
+    });
+
+
     document.querySelectorAll('[data-recent-log-select]').forEach((select) => {
         const form = select.closest('form');
         const picker = form?.querySelector('[data-recent-log-picker]');

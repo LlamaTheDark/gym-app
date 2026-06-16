@@ -39,7 +39,7 @@ The app uses multiple linked CSS files from `public/css/`.
 | `layout.css` | Header, navigation, page shell, and responsive layout rules. |
 | `utilities.css` | Utility classes. |
 | `components/buttons.css` | Button, link button, icon action, and action row styles. |
-| `components/forms.css` | Form cards, fields, input styles, validation lists, and related controls. |
+| `components/forms.css` | Form cards, fields, input styles, searchable selects, validation lists, and related controls. |
 | `components/cards.css` | Card and grid patterns. |
 | `components/tables.css` | Table styles and responsive table behavior. |
 | `components/filters.css` | Filter bar styles. |
@@ -68,8 +68,10 @@ Current behaviors:
 - Powers goal estimate buttons on the update-goal page:
   - Clicking an estimate fills the `new_value` input.
   - The selected estimate button gets an `is-active` class.
+- Enhances selects marked with `data-search-select` into searchable dropdowns while keeping the original `<select>` as the submitted form field and no-JavaScript fallback. Selecting an option dispatches the normal select `change` event.
 - Powers recent-log loading on the exercise log form:
   - Changing the exercise select fetches `GET /exercises/{id}/recent-logs`.
+  - The exercise select is searchable, and selecting an exercise from the enhanced control still triggers the recent-log request.
   - Recent-entry buttons fill sets, reps, weight, RPE, and goal-counting fields without submitting the form.
   - Editing an existing log excludes that log from the recent-entry list.
 - Adds confirmation prompts to forms with `data-confirm`.

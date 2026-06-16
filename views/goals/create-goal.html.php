@@ -42,9 +42,15 @@
         </label>
     </div>
 
-    <label>
-        <span>Linked exercise</span>
-        <select name="exercise_id">
+    <div class="field">
+        <label for="goal-exercise">Linked exercise</label>
+        <select
+            id="goal-exercise"
+            name="exercise_id"
+            data-search-select
+            data-search-select-placeholder="Search exercises"
+            data-search-select-empty="No exercises found."
+        >
             <option value="">No linked exercise</option>
             <?php foreach ($exercises as $exercise): ?>
                 <?php $id = (string) $exercise['id']; ?>
@@ -53,7 +59,7 @@
                 </option>
             <?php endforeach; ?>
         </select>
-    </label>
+    </div>
 
     <div class="form-actions">
         <button class="button" type="submit">Create goal</button>

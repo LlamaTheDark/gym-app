@@ -42,7 +42,7 @@ When an exercise is saved, `ExerciseRepository::syncMuscleGroups()` deletes exis
 
 ## Exercise logs
 
-Exercise logs are created at `GET /exercises/log` and listed at `GET /exercise-log`.
+Exercise logs are created at `GET /exercises/log` and listed at `GET /exercise-log`. The exercise picker on the log form is enhanced into a searchable dropdown when JavaScript is available, while the original select remains the submitted field and fallback control.
 
 A log entry stores:
 
