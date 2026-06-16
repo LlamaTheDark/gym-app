@@ -9,6 +9,9 @@ The muscle group feature is implemented in `src/MuscleGroup/` and rendered with 
 | `MuscleGroupController` | Handles weekly progress, create, and update routes. |
 | `MuscleGroupService` | Validates muscle group input and computes progress display fields. |
 | `MuscleGroupRepository` | Reads and writes muscle groups and calculates weekly set progress. |
+| `MuscleGroupCategoryController` | Handles category list, create, edit, update, and delete routes. |
+| `MuscleGroupCategoryService` | Validates category input and prepares category form data. |
+| `MuscleGroupCategoryRepository` | Reads and writes category rows and syncs category memberships. |
 
 ## Muscle group model
 
@@ -28,7 +31,7 @@ Current validation rules:
 
 Muscle groups are created at `GET /muscle-groups/create` and updated at `GET /muscle-groups/{id}/update`.
 
-The progress page at `/muscle-groups` also includes links to create and edit muscle groups.
+The progress page at `/muscle-groups` also includes links to create and edit muscle groups, plus a link to manage categories.
 
 ## Weekly progress calculation
 
@@ -69,9 +72,20 @@ Each link includes `set_credit`, which controls how much a logged set of that ex
 
 ## Muscle group categories
 
-The current migrations create two category-related tables:
+Muscle group categories organize muscle groups without changing weekly progress math. The current implementation uses these tables:
 
 - `muscle_group_categories`
 - `muscle_group_category_memberships`
 
-In the current PHP codebase, there are no routes, repositories, services, controllers, or views that expose muscle group categories. They are database-only at the moment.
+Categories are managed at `/muscle-groups/categories`. A category has a user-owned name and zero or more muscle group memberships. A muscle group can belong to multiple categories because membership is many-to-many.
+
+Current validation rules:
+
+- Category name is required.
+- Category name must be 255 characters or fewer.
+- Category name must be unique per user, case-insensitively.
+- Selected muscle groups must belong to the current user.
+
+Deleting a category removes the category row and its membership rows. It does not delete muscle groups.
+
+The weekly progress page displays category tags on muscle group cards. `MuscleGroupRepository::weeklyProgress()` calculates progress first, then uses a separate lateral category aggregation so category joins do not multiply logged set totals.

@@ -1,1 +1,48 @@
-/* Muscle-group page-specific styles can live here as the page grows. */
+.heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.category-grid {
+    grid-template-columns: 1fr;
+}
+
+.category-card p {
+    margin-bottom: 0;
+}
+
+.category-actions form {
+    margin: 0;
+}
+
+.category-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.65rem 0 0;
+}
+
+@media (max-width: 700px) {
+    .heading-actions {
+        justify-content: stretch;
+    }
+
+    .heading-actions .button {
+        width: 100%;
+    }
+}
+
+@media (min-width: 720px) {
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 980px) {
+    .category-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

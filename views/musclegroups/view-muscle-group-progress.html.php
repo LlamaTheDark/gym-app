@@ -9,7 +9,10 @@
         <h1>Muscle-group progress</h1>
         <p class="muted">Progress equals logged sets this week multiplied by each exercise's muscle-group set credit.</p>
     </div>
-    <a class="button" href="/muscle-groups/create">Create group</a>
+    <div class="heading-actions">
+        <a class="button secondary" href="/muscle-groups/categories">Manage categories</a>
+        <a class="button" href="/muscle-groups/create">Create group</a>
+    </div>
 </section>
 
 <?php if ($progress === []): ?>
@@ -26,6 +29,14 @@
                     <h2><?=$r->e((string) $group['name'])?></h2>
                     <a class="text-link" href="/muscle-groups/<?=$r->e((string) $group['id'])?>/update">Edit</a>
                 </div>
+
+                <?php if (($group['categories'] ?? '') !== ''): ?>
+                    <div class="category-tags" aria-label="Categories">
+                        <?php foreach (explode(', ', (string) $group['categories']) as $categoryName): ?>
+                            <span class="tag"><?=$r->e($categoryName)?></span>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
 
                 <p class="big-number">
                     <?=$r->e((string) $group['sets_completed_display'])?>

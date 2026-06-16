@@ -64,3 +64,15 @@ Most routes are protected by `AuthMiddleware::requireAuth`. Public routes are li
 | `POST` | `/muscle-groups` | `MuscleGroupController::store` | Create a muscle group. |
 | `GET` | `/muscle-groups/{id}/update` | `MuscleGroupController::edit` | Show the muscle group update form. |
 | `POST` | `/muscle-groups/{id}/update` | `MuscleGroupController::update` | Update a muscle group. |
+
+
+## Muscle group category routes
+
+| Method | Path | Handler | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/muscle-groups/categories` | `MuscleGroupCategoryController::index` | Show all muscle group categories. |
+| `GET` | `/muscle-groups/categories/create` | `MuscleGroupCategoryController::create` | Show the category creation form. |
+| `POST` | `/muscle-groups/categories` | `MuscleGroupCategoryController::store` | Create a category and sync selected muscle groups. |
+| `GET` | `/muscle-groups/categories/{id}/edit` | `MuscleGroupCategoryController::edit` | Show the category edit form. |
+| `POST` | `/muscle-groups/categories/{id}/update` | `MuscleGroupCategoryController::update` | Update a category and sync selected muscle groups. |
+| `POST` | `/muscle-groups/categories/{id}/delete` | `MuscleGroupCategoryController::delete` | Delete a category without deleting muscle groups. |

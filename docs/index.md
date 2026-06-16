@@ -40,5 +40,4 @@ The main user-facing features are:
 - An exercise log, where users record exercise, time, sets, reps, weight, RPE, notes, and whether the entry counts toward weekly muscle-group goals.
 - Goals, where users track progress toward a target value using an append-only progress log.
 - Weekly muscle-group progress, where the app sums exercise log sets multiplied by muscle-group set credit for the current week.
-
-The database also contains muscle-group category tables from the current migrations. In the current PHP codebase, there are no controllers, services, repositories, views, or routes that use those category tables yet.
+- Muscle-group categories, where users organize muscle groups without changing progress calculations.

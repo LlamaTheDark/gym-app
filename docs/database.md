@@ -159,9 +159,9 @@ The current PHP application code uses these tables directly:
 - `approved_emails`
 - `exercises`
 - `muscle_groups`
+- `muscle_group_categories`
+- `muscle_group_category_memberships`
 - `groups_worked`
 - `exercise_log`
 - `goals`
 - `goals_log`
-
-The category tables exist in migrations but are not currently used by any routes, repositories, services, controllers, or views.

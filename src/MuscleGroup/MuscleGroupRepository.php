@@ -62,26 +62,43 @@ final class MuscleGroupRepository {
             WITH week_bounds AS (
                 SELECT
                     date_trunc('week', now() + interval '1 day') - interval '1 day' AS week_start
+            ), progress AS (
+                SELECT
+                    mg.id,
+                    mg.name,
+                    mg.weekly_goal,
+                    COALESCE(SUM(el.sets * gw.set_credit), 0)::numeric(10,2) AS sets_completed
+                FROM muscle_groups mg
+                CROSS JOIN week_bounds wb
+                LEFT JOIN groups_worked gw
+                    ON gw.muscle_group_id = mg.id
+                    AND gw.user_id = :user_id
+                LEFT JOIN exercise_log el
+                    ON el.exercise_id = gw.exercise_id
+                    AND el.user_id = :user_id
+                    AND el.exercise_time >= wb.week_start
+                    AND el.exercise_time < wb.week_start + interval '1 week'
+                    AND el.counts_toward_goals = TRUE
+                WHERE mg.user_id = :user_id
+                GROUP BY mg.id, mg.name, mg.weekly_goal
             )
             SELECT
-                mg.id,
-                mg.name,
-                mg.weekly_goal,
-                COALESCE(SUM(el.sets * gw.set_credit), 0)::numeric(10,2) AS sets_completed
-            FROM muscle_groups mg
-            CROSS JOIN week_bounds wb
-            LEFT JOIN groups_worked gw
-                ON gw.muscle_group_id = mg.id
-                AND gw.user_id = :user_id
-            LEFT JOIN exercise_log el
-                ON el.exercise_id = gw.exercise_id
-                AND el.user_id = :user_id
-                AND el.exercise_time >= wb.week_start
-                AND el.exercise_time < wb.week_start + interval '1 week'
-                AND el.counts_toward_goals = TRUE
-            WHERE mg.user_id = :user_id
-            GROUP BY mg.id, mg.name, mg.weekly_goal
-            ORDER BY mg.name
+                p.id,
+                p.name,
+                p.weekly_goal,
+                p.sets_completed,
+                COALESCE(categories.names, '') AS categories
+            FROM progress p
+            LEFT JOIN LATERAL (
+                SELECT string_agg(c.name, ', ' ORDER BY c.name) AS names
+                FROM muscle_group_category_memberships m
+                JOIN muscle_group_categories c
+                    ON c.id = m.category_id
+                    AND c.user_id = :user_id
+                WHERE m.muscle_group_id = p.id
+                  AND m.user_id = :user_id
+            ) categories ON TRUE
+            ORDER BY p.name
         SQL);
         $stmt->execute(['user_id' => $this->requireUserId()]);
 
