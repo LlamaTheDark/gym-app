@@ -294,7 +294,7 @@ final class ExerciseService {
             'page' => $page,
             'hasNewer' => $page > 0,
             'hasOlder' => $this->exercises->hasLogsBefore($start),
-            'rangeLabel' => $windowStart->format('M j, Y') . ' – ' . $windowEnd->modify('-1 day')->format('M j, Y'),
+            'rangeLabel' => $windowStart->format('D, M j, Y') . ' – ' . $windowEnd->modify('-1 day')->format('D, M j, Y'),
         ];
     }
 
@@ -304,10 +304,10 @@ final class ExerciseService {
         foreach ($logs as $log) {
             $date = $this->localDate((string) $log['exercise_time']);
             $key = match ($groupBy) {
-                'day' => $date->format('Y-m-d'),
+                'day' => $date->format('D, M j, Y'),
                 'month' => $date->format('F Y'),
                 'all' => 'Exercise logs',
-                default => 'Week of ' . $date->modify('monday this week')->format('Y-m-d'),
+                default => 'Week of ' . $date->modify('monday this week')->format('D, M j, Y'),
             };
 
             $groups[$key][] = $log;

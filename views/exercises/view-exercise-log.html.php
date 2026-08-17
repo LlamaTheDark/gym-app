@@ -116,7 +116,7 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                                 }
                                 ?>
                                 <tr>
-                                    <td data-label="Date"><?=$r->e($date->format('M j, Y'))?></td>
+                                    <td data-label="Date"><?=$r->e($date->format('D, M j, Y'))?></td>
                                     <td data-label="Exercise"><strong><?=$r->e((string) $log['exercise_name'])?></strong></td>
                                     <td data-label="Work">
                                         <span class="compact-work"><?=$r->e($work)?></span>
@@ -170,7 +170,7 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                             <?php foreach ($logs as $log): ?>
                                 <?php $date = $localDate((string) $log['exercise_time']); ?>
                                 <tr>
-                                    <td data-label="Time"><?=$r->e($date->format('M j, g:i A'))?></td>
+                                    <td data-label="Time"><?=$r->e($date->format('D, M j, g:i A'))?></td>
                                     <td data-label="Exercise">
                                         <strong><?=$r->e((string) $log['exercise_name'])?></strong>
                                         <?php if (!$countsTowardGoals($log['counts_toward_goals'])): ?>
