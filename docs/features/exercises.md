@@ -86,12 +86,15 @@ When editing an existing log, the form passes `exclude_log_id` so the current en
 
 ## Log grouping and display modes
 
-`GET /exercise-log` supports two query parameters:
+`GET /exercise-log` supports three query parameters:
 
 - `group`: `day`, `week`, `month`, or `all`; defaults to `day` in the controller and to `week` inside service normalization if an invalid value is submitted.
 - `view`: `compact` or `full`; defaults to `compact`.
+- `page`: a zero-based two-week window; defaults to the current and previous calendar weeks.
 
-The service groups logs in PHP after fetching them from the repository. Week grouping currently uses `monday this week`.
+The repository fetches only the selected two-week window. Older and newer links retain
+the grouping and display-mode options. The service groups the fetched logs in PHP,
+and week grouping uses `monday this week`.
 
 ## Counting toward muscle-group goals
 

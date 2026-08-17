@@ -4,6 +4,10 @@
 /** @var string $groupBy */
 /** @var string $displayMode */
 /** @var array<string, array<int, array<string, mixed>>> $groups */
+/** @var int $page */
+/** @var bool $hasNewer */
+/** @var bool $hasOlder */
+/** @var string $rangeLabel */
 $options = ['day' => 'Day', 'week' => 'Week', 'month' => 'Month', 'all' => 'All'];
 $displayOptions = ['full' => 'Full', 'compact' => 'Compact'];
 $timezone = new DateTimeZone('America/Denver');
@@ -27,6 +31,11 @@ $formatRpe = static function (mixed $rpe): string {
     return $formatted === '' ? '0' : $formatted;
 };
 $countsTowardGoals = static fn (mixed $value): bool => !in_array($value, [false, 0, '0', '', 'false', 'f'], true);
+$pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_query([
+    'group' => $groupBy,
+    'view' => $displayMode,
+    'page' => $targetPage,
+]);
 ?>
 <section class="page-heading split-heading">
     <div>
@@ -57,10 +66,28 @@ $countsTowardGoals = static fn (mixed $value): bool => !in_array($value, [false,
     <button class="button secondary" type="submit">Apply</button>
 </form>
 
+<nav class="log-pagination" aria-label="Exercise log pages">
+    <?php if ($hasNewer): ?>
+        <a class="button secondary" href="<?=$r->e($pageUrl($page - 1))?>">← Newer</a>
+    <?php else: ?>
+        <span aria-hidden="true"></span>
+    <?php endif; ?>
+    <p><strong><?=$r->e($rangeLabel)?></strong></p>
+    <?php if ($hasOlder): ?>
+        <a class="button secondary" href="<?=$r->e($pageUrl($page + 1))?>">Older →</a>
+    <?php else: ?>
+        <span aria-hidden="true"></span>
+    <?php endif; ?>
+</nav>
+
 <?php if ($groups === []): ?>
     <section class="empty-state card">
-        <h2>No exercise logs yet</h2>
-        <p>Once you log exercises, they will appear here.</p>
+        <?php if ($hasNewer || $hasOlder): ?>
+            <h2>No exercise logs in this period</h2>
+        <?php else: ?>
+            <h2>No exercise logs yet</h2>
+            <p>Once you log exercises, they will appear here.</p>
+        <?php endif; ?>
         <a class="button" href="/exercises/log">Log exercise</a>
     </section>
 <?php else: ?>

@@ -413,7 +413,7 @@ final class ExerciseRepository {
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function logs(): array {
+    public function logsBetween(string $start, string $end): array {
         $stmt = $this->pdo->prepare(<<<'SQL'
             SELECT
                 el.id,
@@ -432,11 +432,34 @@ final class ExerciseRepository {
                 ON e.id = el.exercise_id
                 AND e.user_id = :user_id
             WHERE el.user_id = :user_id
+              AND el.exercise_time >= :start
+              AND el.exercise_time < :end
             ORDER BY el.exercise_time DESC, el.id DESC
         SQL);
-        $stmt->execute(['user_id' => $this->requireUserId()]);
+        $stmt->execute([
+            'user_id' => $this->requireUserId(),
+            'start' => $start,
+            'end' => $end,
+        ]);
 
         return $stmt->fetchAll();
+    }
+
+    public function hasLogsBefore(string $before): bool {
+        $stmt = $this->pdo->prepare(<<<'SQL'
+            SELECT EXISTS(
+                SELECT 1
+                FROM exercise_log
+                WHERE user_id = :user_id
+                  AND exercise_time < :before
+            )
+        SQL);
+        $stmt->execute([
+            'user_id' => $this->requireUserId(),
+            'before' => $before,
+        ]);
+
+        return (bool) $stmt->fetchColumn();
     }
 
     private function requireUserId(): int {

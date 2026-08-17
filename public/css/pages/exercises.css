@@ -1,3 +1,31 @@
+.log-pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.log-pagination p {
+    margin: 0;
+    text-align: center;
+}
+
+.log-pagination > :last-child {
+    justify-self: end;
+}
+
+@media (max-width: 600px) {
+    .log-pagination {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .log-pagination p {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+}
+
 .compact-work {
     font-weight: 780;
     white-space: nowrap;

@@ -271,20 +271,42 @@ final class ExerciseService {
         return $log;
     }
 
-    /** @return array<string, array<int, array<string, mixed>>> */
-    public function groupedLogs(string $groupBy): array {
+    /** @return array{groupBy: string, groups: array<string, array<int, array<string, mixed>>>, page: int, hasNewer: bool, hasOlder: bool, rangeLabel: string} */
+    public function logPage(string $groupBy, int $page): array {
+        $page = min(2600, max(0, $page));
         $allowed = ['day', 'week', 'month', 'all'];
         if (!in_array($groupBy, $allowed, true)) {
             $groupBy = 'week';
         }
 
+        $windowEnd = new DateTimeImmutable('monday next week', $this->timezone());
+        if ($page > 0) {
+            $windowEnd = $windowEnd->modify(sprintf('-%d weeks', $page * 2));
+        }
+        $windowStart = $windowEnd->modify('-2 weeks');
+        $start = $windowStart->format('Y-m-d H:i:sP');
+        $end = $windowEnd->format('Y-m-d H:i:sP');
+        $logs = $this->exercises->logsBetween($start, $end);
+
+        return [
+            'groupBy' => $groupBy,
+            'groups' => $this->groupLogs($logs, $groupBy),
+            'page' => $page,
+            'hasNewer' => $page > 0,
+            'hasOlder' => $this->exercises->hasLogsBefore($start),
+            'rangeLabel' => $windowStart->format('M j, Y') . ' – ' . $windowEnd->modify('-1 day')->format('M j, Y'),
+        ];
+    }
+
+    /** @param array<int, array<string, mixed>> $logs @return array<string, array<int, array<string, mixed>>> */
+    private function groupLogs(array $logs, string $groupBy): array {
         $groups = [];
-        foreach ($this->exercises->logs() as $log) {
+        foreach ($logs as $log) {
             $date = $this->localDate((string) $log['exercise_time']);
             $key = match ($groupBy) {
                 'day' => $date->format('Y-m-d'),
                 'month' => $date->format('F Y'),
-                'all' => 'All exercise logs',
+                'all' => 'Exercise logs',
                 default => 'Week of ' . $date->modify('monday this week')->format('Y-m-d'),
             };
 

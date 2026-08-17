@@ -169,11 +169,12 @@ final class ExerciseController {
     public function logs(Request $request): void {
         $groupBy = (string) $request->input('group', 'day');
         $displayMode = $this->service->displayMode((string) $request->input('view', 'compact'));
+        $page = max(0, (int) $request->input('page', 0));
+        $logPage = $this->service->logPage($groupBy, $page);
 
         $this->renderer->render('exercises/view-exercise-log', [
-            'groupBy' => $groupBy,
+            ...$logPage,
             'displayMode' => $displayMode,
-            'groups' => $this->service->groupedLogs($groupBy),
             'csrf' => $this->csrf,
         ]);
     }
