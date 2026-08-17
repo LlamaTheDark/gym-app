@@ -19,6 +19,13 @@ $formatWeight = static function (mixed $weight): string {
 
     return $formatted === '' ? '0' : $formatted;
 };
+$formatRpe = static function (mixed $rpe): string {
+    $formatted = str_contains((string) $rpe, '.')
+        ? rtrim(rtrim((string) $rpe, '0'), '.')
+        : (string) $rpe;
+
+    return $formatted === '' ? '0' : $formatted;
+};
 $countsTowardGoals = static fn (mixed $value): bool => !in_array($value, [false, 0, '0', '', 'false', 'f'], true);
 ?>
 <section class="page-heading split-heading">
@@ -78,7 +85,7 @@ $countsTowardGoals = static fn (mixed $value): bool => !in_array($value, [false,
                                 $date = $localDate((string) $log['exercise_time']);
                                 $work = $formatWeight($log['weight']) . ' × ' . $log['reps'] . ' × ' . $log['sets'];
                                 if ($log['rpe'] !== null) {
-                                    $work .= ' @ ' . $log['rpe'];
+                                    $work .= ' @ ' . $formatRpe($log['rpe']);
                                 }
                                 ?>
                                 <tr>
@@ -146,7 +153,7 @@ $countsTowardGoals = static fn (mixed $value): bool => !in_array($value, [false,
                                     <td data-label="Sets"><?=$r->e((string) $log['sets'])?></td>
                                     <td data-label="Reps"><?=$r->e((string) $log['reps'])?></td>
                                     <td data-label="Weight"><?=$log['weight'] !== null ? $r->e((string) $log['weight']) : '<span class="muted">—</span>'?></td>
-                                    <td data-label="RPE"><?=$log['rpe'] !== null ? $r->e((string) $log['rpe']) : '<span class="muted">—</span>'?></td>
+                                    <td data-label="RPE"><?=$log['rpe'] !== null ? $r->e($formatRpe($log['rpe'])) : '<span class="muted">—</span>'?></td>
                                     <td data-label="Note"><?=$log['note'] !== null ? $r->e((string) $log['note']) : '<span class="muted">—</span>'?></td>
                                     <td data-label="Actions">
                                         <div class="row-actions">
