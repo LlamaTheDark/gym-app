@@ -113,7 +113,7 @@
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
     .log-order-cell {
-        width: auto;
+        display: none !important;
     }
 
     .log-reorder-handle {

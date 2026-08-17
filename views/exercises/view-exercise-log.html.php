@@ -141,10 +141,6 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                                                         <circle cx="8" cy="17" r="1.5" /><circle cx="16" cy="17" r="1.5" />
                                                     </svg>
                                                 </button>
-                                                <div class="log-mobile-reorder" role="group" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> within <?=$r->e($date->format('D, M j, Y'))?>">
-                                                    <button type="button" data-reorder-step="-1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> up one row" title="Move up one row"><span aria-hidden="true">↑</span></button>
-                                                    <button type="button" data-reorder-step="1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> down one row" title="Move down one row"><span aria-hidden="true">↓</span></button>
-                                                </div>
                                             <?php endif; ?>
                                         </td>
                                     <?php endif; ?>
@@ -158,6 +154,12 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                                     </td>
                                     <td data-label="Actions">
                                         <div class="row-actions">
+                                            <?php if (($dayCounts[$date->format('Y-m-d')] ?? 0) > 1): ?>
+                                                <div class="log-mobile-reorder" role="group" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> within <?=$r->e($date->format('D, M j, Y'))?>">
+                                                    <button type="button" data-reorder-step="-1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> up one row" title="Move up one row"><span aria-hidden="true">↑</span></button>
+                                                    <button type="button" data-reorder-step="1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> down one row" title="Move down one row"><span aria-hidden="true">↓</span></button>
+                                                </div>
+                                            <?php endif; ?>
                                             <a class="icon-action" href="/exercise-log/<?=$r->e((string) $log['id'])?>/edit" aria-label="Edit log entry" title="Edit log entry">
                                                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                                     <path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16v4Z" />
@@ -213,10 +215,6 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                                                         <circle cx="8" cy="17" r="1.5" /><circle cx="16" cy="17" r="1.5" />
                                                     </svg>
                                                 </button>
-                                                <div class="log-mobile-reorder" role="group" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> within <?=$r->e($date->format('D, M j, Y'))?>">
-                                                    <button type="button" data-reorder-step="-1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> up one row" title="Move up one row"><span aria-hidden="true">↑</span></button>
-                                                    <button type="button" data-reorder-step="1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> down one row" title="Move down one row"><span aria-hidden="true">↓</span></button>
-                                                </div>
                                             <?php endif; ?>
                                         </td>
                                     <?php endif; ?>
@@ -234,6 +232,12 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                                     <td data-label="Note"><?=$log['note'] !== null ? $r->e((string) $log['note']) : '<span class="muted">—</span>'?></td>
                                     <td data-label="Actions">
                                         <div class="row-actions">
+                                            <?php if (($dayCounts[$date->format('Y-m-d')] ?? 0) > 1): ?>
+                                                <div class="log-mobile-reorder" role="group" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> within <?=$r->e($date->format('D, M j, Y'))?>">
+                                                    <button type="button" data-reorder-step="-1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> up one row" title="Move up one row"><span aria-hidden="true">↑</span></button>
+                                                    <button type="button" data-reorder-step="1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> down one row" title="Move down one row"><span aria-hidden="true">↓</span></button>
+                                                </div>
+                                            <?php endif; ?>
                                             <a class="icon-action" href="/exercise-log/<?=$r->e((string) $log['id'])?>/edit" aria-label="Edit log entry" title="Edit log entry">
                                                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                                     <path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16v4Z" />
