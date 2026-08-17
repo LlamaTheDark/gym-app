@@ -78,6 +78,54 @@
     fill: currentColor;
 }
 
+.log-mobile-reorder {
+    display: none;
+}
+
+.log-mobile-reorder button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface-muted);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.2rem;
+    font-weight: 850;
+    cursor: pointer;
+}
+
+.log-mobile-reorder button:hover,
+.log-mobile-reorder button:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.log-mobile-reorder button:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+}
+
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+    .log-order-cell {
+        width: auto;
+    }
+
+    .log-reorder-handle {
+        display: none;
+    }
+
+    .log-mobile-reorder {
+        display: flex;
+        gap: 0.5rem;
+    }
+}
+
 [data-exercise-log-row].is-dragging {
     background: var(--accent-soft);
     box-shadow: 0 8px 22px rgba(39, 51, 33, 0.18);

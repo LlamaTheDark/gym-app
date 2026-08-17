@@ -96,7 +96,7 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
         data-reorder-url="/exercise-log/reorder"
         data-csrf-token="<?=$r->e($csrf->token())?>"
     >
-        <p class="reorder-status muted small" data-reorder-status aria-live="polite" hidden>Drag a handle to reorder exercises from the same day. Use the arrow keys when the handle is focused.</p>
+        <p class="reorder-status muted small" data-reorder-status aria-live="polite" hidden>Use the ordering controls to move exercises from the same day.</p>
     <?php foreach ($groups as $label => $logs): ?>
         <?php
         $dayCounts = [];
@@ -141,6 +141,10 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                                                         <circle cx="8" cy="17" r="1.5" /><circle cx="16" cy="17" r="1.5" />
                                                     </svg>
                                                 </button>
+                                                <div class="log-mobile-reorder" role="group" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> within <?=$r->e($date->format('D, M j, Y'))?>">
+                                                    <button type="button" data-reorder-step="-1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> up one row" title="Move up one row"><span aria-hidden="true">↑</span></button>
+                                                    <button type="button" data-reorder-step="1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> down one row" title="Move down one row"><span aria-hidden="true">↓</span></button>
+                                                </div>
                                             <?php endif; ?>
                                         </td>
                                     <?php endif; ?>
@@ -209,6 +213,10 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                                                         <circle cx="8" cy="17" r="1.5" /><circle cx="16" cy="17" r="1.5" />
                                                     </svg>
                                                 </button>
+                                                <div class="log-mobile-reorder" role="group" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> within <?=$r->e($date->format('D, M j, Y'))?>">
+                                                    <button type="button" data-reorder-step="-1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> up one row" title="Move up one row"><span aria-hidden="true">↑</span></button>
+                                                    <button type="button" data-reorder-step="1" aria-label="Move <?=$r->e((string) $log['exercise_name'])?> down one row" title="Move down one row"><span aria-hidden="true">↓</span></button>
+                                                </div>
                                             <?php endif; ?>
                                         </td>
                                     <?php endif; ?>

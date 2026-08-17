@@ -508,8 +508,9 @@
         const csrfToken = root.dataset.csrfToken || '';
         const status = root.querySelector('[data-reorder-status]');
         const handles = Array.from(root.querySelectorAll('[data-reorder-handle]'));
+        const stepButtons = Array.from(root.querySelectorAll('[data-reorder-step]'));
 
-        if (!reorderUrl || !csrfToken || !status || handles.length === 0) return;
+        if (!reorderUrl || !csrfToken || !status || (handles.length === 0 && stepButtons.length === 0)) return;
 
         root.querySelectorAll('[data-reorder-column]').forEach((column) => {
             column.hidden = false;
@@ -548,6 +549,17 @@
                 snapshot.tbody.insertBefore(row, snapshot.after);
             });
         };
+        const updateStepButtons = () => {
+            stepButtons.forEach((button) => {
+                const row = button.closest('[data-exercise-log-row]');
+                if (!row) return;
+
+                const snapshot = snapshotFor(row);
+                const index = snapshot.rows.indexOf(row);
+                const direction = Number(button.dataset.reorderStep || 0);
+                button.disabled = saving || !snapshot.rows[index + direction];
+            });
+        };
 
         const setSaving = (isSaving) => {
             saving = isSaving;
@@ -555,7 +567,15 @@
             handles.forEach((handle) => {
                 handle.disabled = isSaving;
             });
+            stepButtons.forEach((button) => {
+                button.disabled = isSaving;
+            });
+            if (!isSaving) {
+                updateStepButtons();
+            }
         };
+
+        updateStepButtons();
 
         const saveOrder = async (snapshot) => {
             const ids = currentIds(snapshot);
@@ -703,6 +723,32 @@
                         void saveOrder(saveSnapshot);
                     }
                 }, 250);
+            });
+        });
+
+        stepButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                if (saving || activeDrag || keyboardTimer !== null) return;
+
+                const row = button.closest('[data-exercise-log-row]');
+                if (!row) return;
+
+                const snapshot = snapshotFor(row);
+                const index = snapshot.rows.indexOf(row);
+                const direction = Number(button.dataset.reorderStep || 0);
+                const target = snapshot.rows[index + direction];
+                if (!target) return;
+
+                if (direction < 0) {
+                    snapshot.tbody.insertBefore(row, target);
+                } else {
+                    snapshot.tbody.insertBefore(row, target.nextElementSibling);
+                }
+
+                button.focus();
+                updateStepButtons();
+                status.textContent = 'Exercise moved. Saving order…';
+                void saveOrder(snapshot);
             });
         });
 

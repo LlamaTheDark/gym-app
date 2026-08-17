@@ -76,7 +76,8 @@ Current behaviors:
   - Recent-entry buttons fill sets, reps, weight, RPE, and goal-counting fields without submitting the form.
   - Editing an existing log excludes that log from the recent-entry list.
 - Enables persistent same-day exercise-log ordering:
-  - Dedicated handles use Pointer Events for mouse, touch, and pen input.
+  - Desktop layouts use dedicated drag handles with Pointer Events.
+  - Mobile layouts replace dragging with Up and Down buttons that move an exercise one row per tap.
   - Arrow Up and Arrow Down provide keyboard ordering.
   - Completed moves are saved immediately, and failed saves restore the prior order.
   - Reordering is constrained to entries from the same Denver-local calendar day.

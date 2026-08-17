@@ -99,10 +99,12 @@ and week grouping uses `monday this week`.
 ## Manual same-day ordering
 
 Exercise-log rows from the same `America/Denver` calendar day can be manually
-reordered in every grouping mode and in both compact and full views. The browser
-posts the complete ordered set of same-day log ids to `POST /exercise-log/reorder`.
-The repository verifies ownership and day membership, locks the complete day's
-rows, and writes sequential `manual_order` values in one transaction.
+reordered in every grouping mode and in both compact and full views. Desktop uses
+drag handles; mobile uses Up and Down buttons that move one row per tap. The browser
+posts the complete ordered set of same-day log ids to `POST /exercise-log/reorder`
+after each completed move. The repository verifies ownership and day membership,
+locks the complete day's rows, and writes sequential `manual_order` values in one
+transaction.
 
 Entries without a manual position retain newest-first ordering. This preserves
 historical behavior before a day is reordered and puts a newly created entry at
