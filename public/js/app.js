@@ -503,6 +503,243 @@
         loadLogs();
     });
 
+    document.querySelectorAll('[data-exercise-log-order]').forEach((root) => {
+        const reorderUrl = root.dataset.reorderUrl || '';
+        const csrfToken = root.dataset.csrfToken || '';
+        const status = root.querySelector('[data-reorder-status]');
+        const handles = Array.from(root.querySelectorAll('[data-reorder-handle]'));
+
+        if (!reorderUrl || !csrfToken || !status || handles.length === 0) return;
+
+        root.querySelectorAll('[data-reorder-column]').forEach((column) => {
+            column.hidden = false;
+        });
+        status.hidden = false;
+
+        const instructions = status.textContent;
+        let saving = false;
+        let activeDrag = null;
+        let scrollFrame = null;
+        let keyboardTimer = null;
+        let keyboardSnapshot = null;
+
+        const rowsForDay = (day, tbody) => Array.from(tbody.querySelectorAll('[data-exercise-log-row]'))
+            .filter((row) => row.dataset.logDay === day);
+
+        const snapshotFor = (row) => {
+            const tbody = row.closest('tbody');
+            const day = row.dataset.logDay || '';
+            const rows = tbody ? rowsForDay(day, tbody) : [];
+
+            return {
+                day,
+                tbody,
+                rows,
+                after: rows.length ? rows[rows.length - 1].nextElementSibling : null,
+                ids: rows.map((dayRow) => dayRow.dataset.logId || ''),
+            };
+        };
+
+        const currentIds = (snapshot) => rowsForDay(snapshot.day, snapshot.tbody)
+            .map((row) => row.dataset.logId || '');
+
+        const restoreSnapshot = (snapshot) => {
+            snapshot.rows.forEach((row) => {
+                snapshot.tbody.insertBefore(row, snapshot.after);
+            });
+        };
+
+        const setSaving = (isSaving) => {
+            saving = isSaving;
+            root.classList.toggle('is-saving', isSaving);
+            handles.forEach((handle) => {
+                handle.disabled = isSaving;
+            });
+        };
+
+        const saveOrder = async (snapshot) => {
+            const ids = currentIds(snapshot);
+            const params = new URLSearchParams();
+            params.set('_csrf', csrfToken);
+            ids.forEach((id) => params.append('log_ids[]', id));
+
+            setSaving(true);
+            status.textContent = 'Saving exercise order…';
+
+            try {
+                const response = await fetch(reorderUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    },
+                    body: params.toString(),
+                    keepalive: true,
+                });
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok || data.ok !== true) {
+                    throw new Error(data.error || 'Could not save the exercise order.');
+                }
+
+                status.textContent = 'Exercise order saved.';
+            } catch (error) {
+                restoreSnapshot(snapshot);
+                status.textContent = error instanceof Error
+                    ? error.message
+                    : 'Could not save the exercise order. Refresh and try again.';
+            } finally {
+                setSaving(false);
+            }
+        };
+
+        const stopAutoScroll = () => {
+            if (scrollFrame !== null) {
+                window.cancelAnimationFrame(scrollFrame);
+                scrollFrame = null;
+            }
+        };
+
+        const autoScroll = () => {
+            if (!activeDrag) {
+                scrollFrame = null;
+                return;
+            }
+
+            const edge = 72;
+            const speed = 14;
+            if (activeDrag.clientY < edge) {
+                window.scrollBy(0, -speed);
+            } else if (activeDrag.clientY > window.innerHeight - edge) {
+                window.scrollBy(0, speed);
+            }
+
+            scrollFrame = window.requestAnimationFrame(autoScroll);
+        };
+
+        const finishDrag = (cancelled = false) => {
+            if (!activeDrag) return;
+
+            const drag = activeDrag;
+            activeDrag = null;
+            stopAutoScroll();
+            drag.row.classList.remove('is-dragging');
+            root.classList.remove('is-dragging');
+
+            if (drag.handle.hasPointerCapture?.(drag.pointerId)) {
+                drag.handle.releasePointerCapture(drag.pointerId);
+            }
+
+            const changed = currentIds(drag.snapshot).join(',') !== drag.snapshot.ids.join(',');
+            if (cancelled) {
+                restoreSnapshot(drag.snapshot);
+                status.textContent = instructions;
+            } else if (changed) {
+                void saveOrder(drag.snapshot);
+            } else {
+                status.textContent = instructions;
+            }
+        };
+
+        handles.forEach((handle) => {
+            handle.addEventListener('pointerdown', (event) => {
+                if (saving || activeDrag || keyboardTimer !== null || (!event.isPrimary && event.pointerType !== 'mouse')) return;
+                if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+                const row = handle.closest('[data-exercise-log-row]');
+                if (!row) return;
+
+                event.preventDefault();
+                const snapshot = snapshotFor(row);
+                if (snapshot.rows.length < 2) return;
+
+                activeDrag = {
+                    handle,
+                    row,
+                    snapshot,
+                    pointerId: event.pointerId,
+                    clientY: event.clientY,
+                };
+                handle.setPointerCapture(event.pointerId);
+                row.classList.add('is-dragging');
+                root.classList.add('is-dragging');
+                status.textContent = 'Moving exercise. Release to save the order.';
+                scrollFrame = window.requestAnimationFrame(autoScroll);
+            });
+
+            handle.addEventListener('keydown', (event) => {
+                if (!['ArrowUp', 'ArrowDown'].includes(event.key) || saving || activeDrag) return;
+
+                const row = handle.closest('[data-exercise-log-row]');
+                if (!row) return;
+
+                const snapshot = snapshotFor(row);
+                const index = snapshot.rows.indexOf(row);
+                const targetIndex = event.key === 'ArrowUp' ? index - 1 : index + 1;
+                const target = snapshot.rows[targetIndex];
+                if (!target) return;
+
+                event.preventDefault();
+                if (keyboardSnapshot === null) {
+                    keyboardSnapshot = snapshot;
+                }
+
+                if (event.key === 'ArrowUp') {
+                    snapshot.tbody.insertBefore(row, target);
+                } else {
+                    snapshot.tbody.insertBefore(row, target.nextElementSibling);
+                }
+
+                handle.focus();
+                status.textContent = 'Exercise moved. Saving order…';
+                if (keyboardTimer !== null) {
+                    window.clearTimeout(keyboardTimer);
+                }
+                keyboardTimer = window.setTimeout(() => {
+                    const saveSnapshot = keyboardSnapshot;
+                    keyboardSnapshot = null;
+                    keyboardTimer = null;
+                    if (saveSnapshot) {
+                        void saveOrder(saveSnapshot);
+                    }
+                }, 250);
+            });
+        });
+
+        root.addEventListener('pointermove', (event) => {
+            if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
+
+            event.preventDefault();
+            activeDrag.clientY = event.clientY;
+            const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-exercise-log-row]');
+            if (!target
+                || target === activeDrag.row
+                || target.dataset.logDay !== activeDrag.snapshot.day
+                || target.closest('tbody') !== activeDrag.snapshot.tbody) {
+                return;
+            }
+
+            const bounds = target.getBoundingClientRect();
+            const insertBefore = event.clientY < bounds.top + bounds.height / 2;
+            activeDrag.snapshot.tbody.insertBefore(
+                activeDrag.row,
+                insertBefore ? target : target.nextElementSibling,
+            );
+        });
+
+        root.addEventListener('pointerup', (event) => {
+            if (activeDrag && event.pointerId === activeDrag.pointerId) {
+                finishDrag(false);
+            }
+        });
+
+        root.addEventListener('pointercancel', (event) => {
+            if (activeDrag && event.pointerId === activeDrag.pointerId) {
+                finishDrag(true);
+            }
+        });
+    });
+
     document.querySelectorAll('form[data-confirm]').forEach((form) => {
         form.addEventListener('submit', (event) => {
             const message = form.dataset.confirm || 'Are you sure?';

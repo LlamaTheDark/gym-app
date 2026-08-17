@@ -35,6 +35,7 @@ Most routes are protected by `AuthMiddleware::requireAuth`. Public routes are li
 | `GET` | `/exercises/log` | `ExerciseController::createLog` | Show the exercise log form. |
 | `POST` | `/exercises/log` | `ExerciseController::storeLog` | Create an exercise log entry. |
 | `GET` | `/exercise-log` | `ExerciseController::logs` | Show exercise log entries. |
+| `POST` | `/exercise-log/reorder` | `ExerciseController::reorderLogs` | Persist one day's exercise-log order as JSON. |
 | `GET` | `/exercise-log/{id}/edit` | `ExerciseController::editLog` | Show the log edit form. |
 | `POST` | `/exercise-log/{id}/update` | `ExerciseController::updateLog` | Update a log entry. |
 | `POST` | `/exercise-log/{id}/delete` | `ExerciseController::deleteLog` | Delete a log entry. |

@@ -91,7 +91,21 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
         <a class="button" href="/exercises/log">Log exercise</a>
     </section>
 <?php else: ?>
+    <div
+        data-exercise-log-order
+        data-reorder-url="/exercise-log/reorder"
+        data-csrf-token="<?=$r->e($csrf->token())?>"
+    >
+        <p class="reorder-status muted small" data-reorder-status aria-live="polite" hidden>Drag a handle to reorder exercises from the same day. Use the arrow keys when the handle is focused.</p>
     <?php foreach ($groups as $label => $logs): ?>
+        <?php
+        $dayCounts = [];
+        foreach ($logs as $groupLog) {
+            $day = $localDate((string) $groupLog['exercise_time'])->format('Y-m-d');
+            $dayCounts[$day] = ($dayCounts[$day] ?? 0) + 1;
+        }
+        $canReorder = $dayCounts !== [] && max($dayCounts) > 1;
+        ?>
         <section class="card list-card log-group">
             <h2><?=$r->e($label)?></h2>
 
@@ -100,6 +114,7 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                     <table>
                         <thead>
                             <tr>
+                                <?php if ($canReorder): ?><th data-reorder-column hidden>Order</th><?php endif; ?>
                                 <th>Date</th>
                                 <th>Exercise</th>
                                 <th>Work</th>
@@ -115,7 +130,20 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                                     $work .= ' @ ' . $formatRpe($log['rpe']);
                                 }
                                 ?>
-                                <tr>
+                                <tr data-exercise-log-row data-log-id="<?=$r->e((string) $log['id'])?>" data-log-day="<?=$r->e($date->format('Y-m-d'))?>">
+                                    <?php if ($canReorder): ?>
+                                        <td class="log-order-cell" data-label="Order" data-reorder-column hidden>
+                                            <?php if (($dayCounts[$date->format('Y-m-d')] ?? 0) > 1): ?>
+                                                <button class="log-reorder-handle" type="button" data-reorder-handle aria-label="Reorder <?=$r->e((string) $log['exercise_name'])?> on <?=$r->e($date->format('D, M j, Y'))?>" title="Drag to reorder; use arrow keys for keyboard ordering">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                        <circle cx="8" cy="7" r="1.5" /><circle cx="16" cy="7" r="1.5" />
+                                                        <circle cx="8" cy="12" r="1.5" /><circle cx="16" cy="12" r="1.5" />
+                                                        <circle cx="8" cy="17" r="1.5" /><circle cx="16" cy="17" r="1.5" />
+                                                    </svg>
+                                                </button>
+                                            <?php endif; ?>
+                                        </td>
+                                    <?php endif; ?>
                                     <td data-label="Date"><?=$r->e($date->format('D, M j, Y'))?></td>
                                     <td data-label="Exercise"><strong><?=$r->e((string) $log['exercise_name'])?></strong></td>
                                     <td data-label="Work">
@@ -156,6 +184,7 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                     <table>
                         <thead>
                             <tr>
+                                <?php if ($canReorder): ?><th data-reorder-column hidden>Order</th><?php endif; ?>
                                 <th>Time</th>
                                 <th>Exercise</th>
                                 <th>Sets</th>
@@ -169,7 +198,20 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
                         <tbody>
                             <?php foreach ($logs as $log): ?>
                                 <?php $date = $localDate((string) $log['exercise_time']); ?>
-                                <tr>
+                                <tr data-exercise-log-row data-log-id="<?=$r->e((string) $log['id'])?>" data-log-day="<?=$r->e($date->format('Y-m-d'))?>">
+                                    <?php if ($canReorder): ?>
+                                        <td class="log-order-cell" data-label="Order" data-reorder-column hidden>
+                                            <?php if (($dayCounts[$date->format('Y-m-d')] ?? 0) > 1): ?>
+                                                <button class="log-reorder-handle" type="button" data-reorder-handle aria-label="Reorder <?=$r->e((string) $log['exercise_name'])?> on <?=$r->e($date->format('D, M j, Y'))?>" title="Drag to reorder; use arrow keys for keyboard ordering">
+                                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                                        <circle cx="8" cy="7" r="1.5" /><circle cx="16" cy="7" r="1.5" />
+                                                        <circle cx="8" cy="12" r="1.5" /><circle cx="16" cy="12" r="1.5" />
+                                                        <circle cx="8" cy="17" r="1.5" /><circle cx="16" cy="17" r="1.5" />
+                                                    </svg>
+                                                </button>
+                                            <?php endif; ?>
+                                        </td>
+                                    <?php endif; ?>
                                     <td data-label="Time"><?=$r->e($date->format('D, M j, g:i A'))?></td>
                                     <td data-label="Exercise">
                                         <strong><?=$r->e((string) $log['exercise_name'])?></strong>
@@ -212,4 +254,5 @@ $pageUrl = static fn (int $targetPage): string => '/exercise-log?' . http_build_
             <?php endif; ?>
         </section>
     <?php endforeach; ?>
+    </div>
 <?php endif; ?>

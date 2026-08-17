@@ -75,6 +75,11 @@ Current behaviors:
   - The exercise select is searchable, and selecting an exercise from the enhanced control still triggers the recent-log request.
   - Recent-entry buttons fill sets, reps, weight, RPE, and goal-counting fields without submitting the form.
   - Editing an existing log excludes that log from the recent-entry list.
+- Enables persistent same-day exercise-log ordering:
+  - Dedicated handles use Pointer Events for mouse, touch, and pen input.
+  - Arrow Up and Arrow Down provide keyboard ordering.
+  - Completed moves are saved immediately, and failed saves restore the prior order.
+  - Reordering is constrained to entries from the same Denver-local calendar day.
 - Adds confirmation prompts to forms with `data-confirm`.
 
 The dashboard uses server-rendered pinned item cards and rows. Goal dashboard cards use CSS circular progress indicators, while muscle group and category rows reuse the shared horizontal `.progress-bar` component.

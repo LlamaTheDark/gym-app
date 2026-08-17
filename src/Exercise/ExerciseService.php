@@ -258,6 +258,24 @@ final class ExerciseService {
         $this->exercises->deleteLog($id);
     }
 
+    public function reorderExerciseLogs(mixed $rawLogIds): void {
+        if (!is_array($rawLogIds) || count($rawLogIds) < 2) {
+            throw new ValidationException(['Choose at least two exercise logs to reorder.']);
+        }
+
+        $logIds = [];
+        foreach ($rawLogIds as $rawLogId) {
+            if (!is_scalar($rawLogId) || !ctype_digit((string) $rawLogId) || (int) $rawLogId <= 0) {
+                throw new ValidationException(['The exercise log order is invalid.']);
+            }
+            $logIds[] = (int) $rawLogId;
+        }
+
+        if (count(array_unique($logIds)) !== count($logIds) || !$this->exercises->reorderLogs($logIds)) {
+            throw new ValidationException(['The exercise log order is invalid or out of date. Refresh and try again.']);
+        }
+    }
+
     /** @return ?array<string, mixed> */
     public function logForEdit(int $id): ?array {
         $log = $this->exercises->findLog($id);

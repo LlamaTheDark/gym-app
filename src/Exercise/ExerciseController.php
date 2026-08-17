@@ -179,6 +179,26 @@ final class ExerciseController {
         ]);
     }
 
+    public function reorderLogs(Request $request): void {
+        $this->csrf->requireValid($request);
+
+        try {
+            $this->service->reorderExerciseLogs($request->post['log_ids'] ?? null);
+            Response::json(['ok' => true]);
+        } catch (ValidationException $e) {
+            Response::json([
+                'ok' => false,
+                'error' => $e->errors[0] ?? 'The exercise log order is invalid.',
+            ], 422);
+        } catch (Throwable $e) {
+            error_log('Could not reorder exercise logs: ' . $e->getMessage());
+            Response::json([
+                'ok' => false,
+                'error' => 'Could not save the exercise log order.',
+            ], 500);
+        }
+    }
+
     public function editLog(Request $request, string $id): void {
         $log = $this->service->logForEdit((int) $id);
 

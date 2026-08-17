@@ -289,6 +289,90 @@ final class ExerciseRepository {
     }
 
 
+    /** @param array<int, int> $logIds */
+    public function reorderLogs(array $logIds): bool {
+        $userId = $this->requireUserId();
+        $idPlaceholders = [];
+        $params = ['user_id' => $userId];
+
+        foreach ($logIds as $index => $logId) {
+            $key = 'log_id_' . $index;
+            $idPlaceholders[] = ':' . $key;
+            $params[$key] = $logId;
+        }
+
+        $this->pdo->beginTransaction();
+
+        try {
+            $stmt = $this->pdo->prepare(sprintf(<<<'SQL'
+                SELECT
+                    id,
+                    (exercise_time AT TIME ZONE 'America/Denver')::date::text AS exercise_day
+                FROM exercise_log
+                WHERE user_id = :user_id
+                  AND id IN (%s)
+                FOR UPDATE
+            SQL, implode(', ', $idPlaceholders)));
+            $stmt->execute($params);
+            $selectedLogs = $stmt->fetchAll();
+
+            if (count($selectedLogs) !== count($logIds)) {
+                $this->pdo->rollBack();
+                return false;
+            }
+
+            $exerciseDays = array_values(array_unique(array_column($selectedLogs, 'exercise_day')));
+            if (count($exerciseDays) !== 1) {
+                $this->pdo->rollBack();
+                return false;
+            }
+
+            $dayStmt = $this->pdo->prepare(<<<'SQL'
+                SELECT id
+                FROM exercise_log
+                WHERE user_id = :user_id
+                  AND (exercise_time AT TIME ZONE 'America/Denver')::date = CAST(:exercise_day AS date)
+                FOR UPDATE
+            SQL);
+            $dayStmt->execute([
+                'user_id' => $userId,
+                'exercise_day' => $exerciseDays[0],
+            ]);
+            $dayLogIds = array_map('intval', $dayStmt->fetchAll(PDO::FETCH_COLUMN));
+
+            $requestedIds = $logIds;
+            sort($requestedIds);
+            sort($dayLogIds);
+            if ($requestedIds !== $dayLogIds) {
+                $this->pdo->rollBack();
+                return false;
+            }
+
+            $updateStmt = $this->pdo->prepare(<<<'SQL'
+                UPDATE exercise_log
+                SET manual_order = :manual_order
+                WHERE id = :id
+                  AND user_id = :user_id
+            SQL);
+
+            foreach ($logIds as $index => $logId) {
+                $updateStmt->execute([
+                    'manual_order' => $index + 1,
+                    'id' => $logId,
+                    'user_id' => $userId,
+                ]);
+            }
+
+            $this->pdo->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
 
     /** @return array<int, array<string, mixed>> */
     public function recentLogsForExercise(int $exerciseId, int $limit = 3, ?int $excludeLogId = null): array {
@@ -386,6 +470,12 @@ final class ExerciseRepository {
             UPDATE exercise_log
             SET
                 exercise_id = :exercise_id,
+                manual_order = CASE
+                    WHEN (exercise_time AT TIME ZONE 'America/Denver')::date =
+                         (CAST(:manual_order_exercise_time AS timestamptz) AT TIME ZONE 'America/Denver')::date
+                    THEN manual_order
+                    ELSE NULL
+                END,
                 exercise_time = :exercise_time,
                 sets = :sets,
                 reps = :reps,
@@ -401,6 +491,7 @@ final class ExerciseRepository {
             ...$data,
             'id' => $id,
             'user_id' => $this->requireUserId(),
+            'manual_order_exercise_time' => $data['exercise_time'],
         ]);
     }
 
@@ -434,7 +525,11 @@ final class ExerciseRepository {
             WHERE el.user_id = :user_id
               AND el.exercise_time >= :start
               AND el.exercise_time < :end
-            ORDER BY el.exercise_time DESC, el.id DESC
+            ORDER BY
+                (el.exercise_time AT TIME ZONE 'America/Denver')::date DESC,
+                el.manual_order ASC NULLS FIRST,
+                el.exercise_time DESC,
+                el.id DESC
         SQL);
         $stmt->execute([
             'user_id' => $this->requireUserId(),

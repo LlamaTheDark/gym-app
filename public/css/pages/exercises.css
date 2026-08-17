@@ -26,6 +26,68 @@
     }
 }
 
+[data-reorder-column][hidden] {
+    display: none !important;
+}
+
+.reorder-status {
+    min-height: 1.4rem;
+    margin: 0 0 0.75rem;
+}
+
+.log-order-cell {
+    width: 3.25rem;
+}
+
+.log-reorder-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface-muted);
+    color: var(--muted);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.log-reorder-handle:hover,
+.log-reorder-handle:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.log-reorder-handle:active {
+    cursor: grabbing;
+}
+
+.log-reorder-handle:disabled {
+    cursor: wait;
+    opacity: 0.55;
+}
+
+.log-reorder-handle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: currentColor;
+}
+
+[data-exercise-log-row].is-dragging {
+    background: var(--accent-soft);
+    box-shadow: 0 8px 22px rgba(39, 51, 33, 0.18);
+    opacity: 0.82;
+}
+
+[data-exercise-log-order].is-saving {
+    cursor: progress;
+}
+
 .compact-work {
     font-weight: 780;
     white-space: nowrap;

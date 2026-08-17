@@ -50,6 +50,7 @@ $router->post('/exercises/{id}/update', [ExerciseController::class, 'update'], $
 $router->get('/exercises/log', [ExerciseController::class, 'createLog'], $auth);
 $router->post('/exercises/log', [ExerciseController::class, 'storeLog'], $auth);
 $router->get('/exercise-log', [ExerciseController::class, 'logs'], $auth);
+$router->post('/exercise-log/reorder', [ExerciseController::class, 'reorderLogs'], $auth);
 $router->get('/exercise-log/{id}/edit', [ExerciseController::class, 'editLog'], $auth);
 $router->post('/exercise-log/{id}/update', [ExerciseController::class, 'updateLog'], $auth);
 $router->post('/exercise-log/{id}/delete', [ExerciseController::class, 'deleteLog'], $auth);

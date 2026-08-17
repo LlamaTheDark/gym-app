@@ -96,6 +96,19 @@ The repository fetches only the selected two-week window. Older and newer links 
 the grouping and display-mode options. The service groups the fetched logs in PHP,
 and week grouping uses `monday this week`.
 
+## Manual same-day ordering
+
+Exercise-log rows from the same `America/Denver` calendar day can be manually
+reordered in every grouping mode and in both compact and full views. The browser
+posts the complete ordered set of same-day log ids to `POST /exercise-log/reorder`.
+The repository verifies ownership and day membership, locks the complete day's
+rows, and writes sequential `manual_order` values in one transaction.
+
+Entries without a manual position retain newest-first ordering. This preserves
+historical behavior before a day is reordered and puts a newly created entry at
+the top of an already ordered day. Editing within the same day preserves position;
+changing an entry's date resets its position.
+
 ## Counting toward muscle-group goals
 
 Each log entry has `counts_toward_goals`. The log form submits a hidden `0` value and a checkbox `1` value. The service accepts common truthy values and stores either `'true'` or `'false'` for the repository insert/update.
