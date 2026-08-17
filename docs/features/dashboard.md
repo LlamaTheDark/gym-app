@@ -56,8 +56,13 @@ Muscle group progress uses the same Sunday-based weekly calculation as the muscl
 Muscle group category progress is calculated as:
 
 ```text
-sum of completed sets for member muscle groups / sum of weekly goals for member muscle groups
+sum of completed sets for member muscle groups, capped at each muscle group's weekly goal
+/
+sum of weekly goals for member muscle groups
 ```
+
+This prevents hard sets above one muscle group's goal from compensating for an
+under-target muscle group in the same category.
 
 The dashboard category row displays only the percentage and a horizontal progress bar.
 

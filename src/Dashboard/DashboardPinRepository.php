@@ -203,7 +203,7 @@ final class DashboardPinRepository {
                 c.id,
                 c.name,
                 p.created_at AS pinned_at,
-                COALESCE(SUM(gp.sets_completed), 0)::numeric(10,2) AS sets_completed,
+                COALESCE(SUM(LEAST(gp.sets_completed, gp.weekly_goal)), 0)::numeric(10,2) AS sets_completed,
                 COALESCE(SUM(gp.weekly_goal), 0)::integer AS weekly_goal,
                 COUNT(m.muscle_group_id) AS muscle_group_count
             FROM dashboard_pins p
