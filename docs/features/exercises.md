@@ -70,7 +70,7 @@ Current validation rules in `ExerciseService`:
 - Exercise id must refer to an exercise owned by the current user.
 - Sets must be at least `1`.
 - Reps must be at least `1`.
-- Weight may be blank, but if present cannot be negative.
+- Weight may be blank or any non-negative fractional value.
 - RPE may be blank, but if present must be between `1` and `10` in `0.5` increments.
 - Note must be `255` characters or fewer.
 

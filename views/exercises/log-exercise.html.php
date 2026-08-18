@@ -87,7 +87,7 @@ $recentLogExcludeId = $recentLogExcludeId ?? null;
     <div class="form-grid two">
         <label>
             <span>Weight</span>
-            <input type="number" name="weight" value="<?=$r->e((string) ($old['weight'] ?? ''))?>" min="0" step="0.5" inputmode="decimal" placeholder="Optional">
+            <input type="number" name="weight" value="<?=$r->e((string) ($old['weight'] ?? ''))?>" min="0" step="any" inputmode="decimal" placeholder="Optional">
         </label>
 
         <label>
