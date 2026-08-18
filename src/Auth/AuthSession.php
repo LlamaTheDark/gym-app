@@ -8,6 +8,9 @@ use App\Shared\Http\Session\Session;
 use App\Shared\Http\Session\SessionKey;
 
 final class AuthSession {
+    public const THEME_CLASSIC = 'classic';
+    public const THEME_NEOVIM = 'neovim';
+
     public function __construct(private Session $session = new Session()) {}
 
     public function isLoggedIn(): bool {
@@ -41,10 +44,28 @@ final class AuthSession {
         return is_string($email) ? $email : null;
     }
 
-    public function login(int $userId, string $email): void {
+    public function theme(): string {
+        $theme = $this->session->get(SessionKey::AUTH_THEME);
+        return self::isValidTheme($theme) ? $theme : self::THEME_CLASSIC;
+    }
+
+    public function login(int $userId, string $email, string $theme = self::THEME_CLASSIC): void {
         $this->session->regenerate();
         $this->session->set(SessionKey::AUTH_USER_ID, $userId);
         $this->session->set(SessionKey::AUTH_EMAIL, $email);
+        $this->setTheme($theme);
+    }
+
+    public function setTheme(string $theme): void {
+        if (!self::isValidTheme($theme)) {
+            throw new \InvalidArgumentException('Unknown theme.');
+        }
+
+        $this->session->set(SessionKey::AUTH_THEME, $theme);
+    }
+
+    public static function isValidTheme(mixed $theme): bool {
+        return in_array($theme, [self::THEME_CLASSIC, self::THEME_NEOVIM], true);
     }
 
     public function logout(): void {

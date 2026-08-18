@@ -18,6 +18,7 @@ Most routes are protected by `AuthMiddleware::requireAuth`. Public routes are li
 | Method | Path | Handler | Purpose |
 | --- | --- | --- | --- |
 | `POST` | `/logout` | `AuthController::logout` | End the current session. |
+| `POST` | `/theme` | `ThemeController::update` | Save the authenticated user's Classic or Neovim theme. |
 | `GET` | `/` | `HomeController::getHome` | Show the pinned dashboard home page. |
 | `POST` | `/pins` | `DashboardPinController::store` | Pin a goal, muscle group, or muscle group category. |
 | `POST` | `/pins/delete` | `DashboardPinController::delete` | Remove a dashboard pin. |

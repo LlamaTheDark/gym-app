@@ -42,7 +42,7 @@ final class AuthService {
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
         $userId = $this->users->createUser($email, $passwordHash);
         $this->users->recordLogin($userId);
-        $this->session->login($userId, $email);
+        $this->session->login($userId, $email, AuthSession::THEME_CLASSIC);
     }
 
     /** @param array<string, mixed> $input */
@@ -58,7 +58,10 @@ final class AuthService {
         $userId = (int) $user['id'];
         $storedEmail = (string) $user['email'];
         $this->users->recordLogin($userId);
-        $this->session->login($userId, $storedEmail);
+        $theme = AuthSession::isValidTheme($user['theme'] ?? null)
+            ? (string) $user['theme']
+            : AuthSession::THEME_CLASSIC;
+        $this->session->login($userId, $storedEmail, $theme);
     }
 
     public function logout(): void {

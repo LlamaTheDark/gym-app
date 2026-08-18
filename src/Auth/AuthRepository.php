@@ -17,7 +17,7 @@ final class AuthRepository {
 
     /** @return ?array<string, mixed> */
     public function findUserByEmail(string $email): ?array {
-        $stmt = $this->pdo->prepare('SELECT id, email, password_hash FROM users WHERE lower(email) = lower(:email)');
+        $stmt = $this->pdo->prepare('SELECT id, email, password_hash, theme FROM users WHERE lower(email) = lower(:email)');
         $stmt->execute(['email' => $email]);
         $user = $stmt->fetch();
 
@@ -45,5 +45,13 @@ final class AuthRepository {
     public function recordLogin(int $userId): void {
         $stmt = $this->pdo->prepare('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = :id');
         $stmt->execute(['id' => $userId]);
+    }
+
+    public function updateTheme(int $userId, string $theme): void {
+        $stmt = $this->pdo->prepare('UPDATE users SET theme = :theme WHERE id = :id');
+        $stmt->execute([
+            'id' => $userId,
+            'theme' => $theme,
+        ]);
     }
 }

@@ -1,5 +1,67 @@
 (function () {
     const pad = (value) => String(value).padStart(2, '0');
+    const themeStorageKey = 'gym-tracker.theme';
+    const allowedThemes = ['classic', 'neovim'];
+    const themeLabels = { classic: 'Classic', neovim: 'Neovim' };
+
+    const updateThemeMenu = () => {
+        const currentTheme = allowedThemes.includes(document.documentElement.dataset.theme)
+            ? document.documentElement.dataset.theme
+            : 'classic';
+
+        document.querySelectorAll('[data-theme-label]').forEach((label) => {
+            label.textContent = themeLabels[currentTheme];
+        });
+
+        document.querySelectorAll('[data-theme-choice]').forEach((choice) => {
+            choice.setAttribute('aria-pressed', choice.dataset.themeChoice === currentTheme ? 'true' : 'false');
+        });
+    };
+
+    const applyDeviceTheme = (theme) => {
+        if (!allowedThemes.includes(theme)) return;
+
+        const root = document.documentElement;
+        const isNeovim = theme === 'neovim';
+        root.dataset.theme = theme;
+        root.style.colorScheme = isNeovim ? 'dark' : 'light';
+        document.querySelector('#theme-color')?.setAttribute('content', isNeovim ? '#1a1b26' : '#f6f4ec');
+
+        try {
+            localStorage.setItem(themeStorageKey, theme);
+        } catch (error) {
+            // The selected theme still applies for this page when storage is restricted.
+        }
+
+        updateThemeMenu();
+    };
+
+    document.querySelectorAll('[data-theme-choice]').forEach((choice) => {
+        if (choice.closest('form')) return;
+
+        choice.addEventListener('click', () => {
+            applyDeviceTheme(choice.dataset.themeChoice);
+            choice.closest('[data-theme-menu]')?.removeAttribute('open');
+        });
+    });
+
+    document.addEventListener('click', (event) => {
+        document.querySelectorAll('[data-theme-menu][open]').forEach((menu) => {
+            if (!menu.contains(event.target)) menu.removeAttribute('open');
+        });
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+
+        document.querySelectorAll('[data-theme-menu][open]').forEach((menu) => {
+            menu.removeAttribute('open');
+            menu.querySelector('summary')?.focus();
+        });
+    });
+
+    updateThemeMenu();
+
 
     document.querySelectorAll('[data-default-now]').forEach((input) => {
         if (input.value) return;

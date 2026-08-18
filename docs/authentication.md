@@ -32,6 +32,7 @@ Current login behavior:
 - The user is looked up by case-insensitive email.
 - The submitted password is checked with `password_verify()`.
 - On success, `last_login_at` is updated and the session is regenerated.
+- The account theme is loaded into the regenerated session.
 - The optional `next` redirect target is sanitized by `AuthService::cleanNext()` so only local paths beginning with a single `/` are accepted.
 
 ## Logout
@@ -50,10 +51,19 @@ Current session behavior:
 - Session cookies are marked `secure` only when `APP_ENV=production`.
 - On login, the session id is regenerated.
 
-The active user's id and email are stored under keys defined in `App\Shared\Http\Session\SessionKey`:
+The active user's id, email, and theme are stored under keys defined in `App\Shared\Http\Session\SessionKey`:
 
 - `auth.user_id`
 - `auth.email`
+- `auth.theme`
+
+## Theme preference
+
+Authenticated users choose `classic` or `neovim` through the CSRF-protected `POST /theme` route. The choice is saved to `users.theme` and copied into the active session. The shared layout mirrors the account value to browser storage so the chosen palette remains available on signed-out pages and can be applied before styles load.
+
+While signed out, theme changes remain local to that browser. On login, the account preference becomes authoritative and replaces the local cached value. New and existing accounts default to `classic` until changed.
+
+The route validates the theme allowlist and only redirects to local paths beginning with a single `/`.
 
 ## Route protection
 

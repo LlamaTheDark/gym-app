@@ -16,6 +16,7 @@ The main layout is `views/templates/basic.html.php`. It provides:
 - Login/register links for guests.
 - Authenticated navigation and logout form for logged-in users.
 - Flash success and error messages.
+- A responsive theme menu available on authenticated and public pages.
 - The shared page shell around view content.
 
 ## View directories
@@ -45,12 +46,14 @@ The app uses multiple linked CSS files from `public/css/`.
 | `components/tables.css` | Table styles and responsive table behavior. |
 | `components/filters.css` | Filter bar styles. |
 | `components/notices.css` | Flash and notice styles. |
+| `components/theme-menu.css` | Theme menu, swatches, popover, touch sizing, and responsive header placement. |
 | `pages/auth.css` | Auth page-specific styles. |
 | `pages/dashboard.css` | Dashboard-specific styles, including pinned goal cards, circular progress indicators, and dashboard progress rows. |
 | `pages/exercises.css` | Exercise page-specific styles, including set-credit controls and compact logs. |
 | `pages/goals.css` | Goal page-specific styles, including progress cards and estimate options. |
 | `pages/workout-plans.css` | Workout-plan editor, projection, and enactment layouts. |
 | `pages/muscle-groups.css` | Muscle group page-specific styles, including category tags, grouped sections, and compact progress rows. |
+| `themes/neovim.css` | Tokyo Night–inspired Neovim theme overrides and local JetBrains Mono font faces. |
 | `app.css` | Present but currently only contains a comment. |
 
 The layout template links these files individually rather than bundling them.
@@ -61,6 +64,10 @@ The only JavaScript file is `public/js/app.js`, loaded with `defer`.
 
 Current behaviors:
 
+- Manages the theme menu on signed-out pages:
+  - Applies `classic` or `neovim` through the root `data-theme` attribute.
+  - Persists the choice in browser storage and updates the browser theme color.
+  - Keeps selection state synchronized and supports outside-click and Escape dismissal.
 - Fills empty `datetime-local` inputs marked with `data-default-now` using the user's current browser time.
 - Auto-submits filter forms when selects marked with `data-auto-submit` change.
 - Powers exercise muscle-group set-credit controls:
