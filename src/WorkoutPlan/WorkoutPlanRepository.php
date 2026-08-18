@@ -119,7 +119,7 @@ final class WorkoutPlanRepository {
             JOIN exercises e ON e.id = el.exercise_id AND e.user_id = :user_id
             WHERE el.user_id = :user_id
               AND (el.exercise_time AT TIME ZONE 'America/Denver')::date = CAST(:exercise_day AS date)
-            ORDER BY el.manual_order ASC NULLS FIRST, el.exercise_time DESC, el.id DESC
+            ORDER BY el.manual_order ASC NULLS LAST, el.exercise_time ASC, el.id ASC
         SQL);
         $stmt->execute(['user_id' => $this->requireUserId(), 'exercise_day' => $date]);
         return $stmt->fetchAll();
@@ -219,23 +219,31 @@ final class WorkoutPlanRepository {
             }
 
             $dayLock = $this->pdo->prepare(<<<'SQL'
-                SELECT id FROM exercise_log
+                SELECT id
+                FROM exercise_log
                 WHERE user_id = :user_id
                   AND (exercise_time AT TIME ZONE 'America/Denver')::date =
                       (CAST(:exercise_time AS timestamptz) AT TIME ZONE 'America/Denver')::date
+                ORDER BY manual_order ASC NULLS LAST, exercise_time ASC, id ASC
                 FOR UPDATE
             SQL);
             $dayLock->execute(['user_id' => $userId, 'exercise_time' => $exerciseTime]);
-            $dayLock->fetchAll();
+            $existingLogIds = array_map('intval', $dayLock->fetchAll(PDO::FETCH_COLUMN));
 
-            $orderStmt = $this->pdo->prepare(<<<'SQL'
-                SELECT COALESCE(MAX(manual_order), 0) FROM exercise_log
-                WHERE user_id = :user_id
-                  AND (exercise_time AT TIME ZONE 'America/Denver')::date =
-                      (CAST(:exercise_time AS timestamptz) AT TIME ZONE 'America/Denver')::date
+            $updateOrder = $this->pdo->prepare(<<<'SQL'
+                UPDATE exercise_log
+                SET manual_order = :manual_order
+                WHERE id = :id
+                  AND user_id = :user_id
             SQL);
-            $orderStmt->execute(['user_id' => $userId, 'exercise_time' => $exerciseTime]);
-            $nextOrder = (int) $orderStmt->fetchColumn();
+            foreach ($existingLogIds as $index => $existingLogId) {
+                $updateOrder->execute([
+                    'manual_order' => $index + 1,
+                    'id' => $existingLogId,
+                    'user_id' => $userId,
+                ]);
+            }
+            $nextOrder = count($existingLogIds);
 
             $insert = $this->pdo->prepare(<<<'SQL'
                 INSERT INTO exercise_log (

@@ -106,10 +106,11 @@ after each completed move. The repository verifies ownership and day membership,
 locks the complete day's rows, and writes sequential `manual_order` values in one
 transaction.
 
-Entries without a manual position retain newest-first ordering. This preserves
-historical behavior before a day is reordered and puts a newly created entry at
-the top of an already ordered day. Editing within the same day preserves position;
-changing an entry's date resets its position.
+Entries without a manual position sort oldest-first within their Denver-local day,
+so the most recent entry appears at the bottom. Days themselves remain newest-first,
+which preserves day, week, and month group ordering. Positioned entries keep their
+manual order; newly added unpositioned entries follow them. Editing within the same
+day preserves position, while changing an entry's date resets its position.
 
 ## Counting toward muscle-group goals
 

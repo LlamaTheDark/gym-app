@@ -527,9 +527,9 @@ final class ExerciseRepository {
               AND el.exercise_time < :end
             ORDER BY
                 (el.exercise_time AT TIME ZONE 'America/Denver')::date DESC,
-                el.manual_order ASC NULLS FIRST,
-                el.exercise_time DESC,
-                el.id DESC
+                el.manual_order ASC NULLS LAST,
+                el.exercise_time ASC,
+                el.id ASC
         SQL);
         $stmt->execute([
             'user_id' => $this->requireUserId(),

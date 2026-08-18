@@ -97,7 +97,7 @@ Stores logged workout entries.
 | `rpe` | Optional `NUMERIC(3,1)`, constrained to 1-10 in 0.5 increments. |
 | `note` | Optional `VARCHAR(255)`. |
 | `counts_toward_goals` | Required boolean, defaults to true. |
-| `manual_order` | Optional same-day display position; unpositioned entries sort newest-first. |
+| `manual_order` | Optional same-day display position; unpositioned entries sort oldest-first within the day. |
 
 ### `goals`
 
