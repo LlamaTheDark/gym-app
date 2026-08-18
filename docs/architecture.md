@@ -28,6 +28,7 @@ The code is grouped into feature directories under `src/`:
 - `src/Home/`
 - `src/MuscleGroup/`
 - `src/Shared/`
+- `src/WorkoutPlan/`
 
 Most feature areas follow this pattern:
 

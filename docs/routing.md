@@ -40,6 +40,21 @@ Most routes are protected by `AuthMiddleware::requireAuth`. Public routes are li
 | `POST` | `/exercise-log/{id}/update` | `ExerciseController::updateLog` | Update a log entry. |
 | `POST` | `/exercise-log/{id}/delete` | `ExerciseController::deleteLog` | Delete a log entry. |
 
+## Workout plan routes
+
+| Method | Path | Handler | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/workout-plans` | `WorkoutPlanController::index` | List plans and show the create-from-log-day form. |
+| `GET` | `/workout-plans/create` | `WorkoutPlanController::create` | Show the scratch plan form. |
+| `POST` | `/workout-plans` | `WorkoutPlanController::store` | Create a scratch plan. |
+| `POST` | `/workout-plans/from-log` | `WorkoutPlanController::storeFromLog` | Create a plan from one Denver-local log day. |
+| `GET` | `/workout-plans/{id}` | `WorkoutPlanController::show` | Show plan items and pinned category projections. |
+| `GET` | `/workout-plans/{id}/edit` | `WorkoutPlanController::edit` | Show the plan edit form. |
+| `POST` | `/workout-plans/{id}/update` | `WorkoutPlanController::update` | Update plan name and items. |
+| `GET` | `/workout-plans/{id}/enact` | `WorkoutPlanController::enactForm` | Review workout time and volume. |
+| `POST` | `/workout-plans/{id}/enact` | `WorkoutPlanController::enact` | Atomically add the plan to the exercise log. |
+| `POST` | `/workout-plans/{id}/delete` | `WorkoutPlanController::delete` | Delete a plan and its items. |
+
 ## Goal routes
 
 | Method | Path | Handler | Purpose |

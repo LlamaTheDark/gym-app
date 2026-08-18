@@ -786,6 +786,93 @@
         });
     });
 
+    document.querySelectorAll('[data-workout-plan-form]').forEach((form) => {
+        const items = form.querySelector('[data-workout-plan-items]');
+        const template = form.querySelector('[data-workout-plan-template]');
+        const addButton = form.querySelector('[data-workout-plan-add]');
+        let nextKey = items?.querySelectorAll('[data-workout-plan-item]').length || 0;
+
+        if (!items || !template || !addButton) return;
+
+        const rows = () => Array.from(items.querySelectorAll('[data-workout-plan-item]'));
+
+        const renumber = () => {
+            const currentRows = rows();
+            currentRows.forEach((row, index) => {
+                const position = row.querySelector('[data-workout-plan-position]');
+                if (position) position.textContent = `Exercise ${index + 1}`;
+
+                row.querySelectorAll('[data-workout-plan-field]').forEach((field) => {
+                    const fieldName = field.dataset.workoutPlanField;
+                    if (fieldName) field.name = `items[${index}][${fieldName}]`;
+                });
+
+                const up = row.querySelector('[data-workout-plan-move="-1"]');
+                const down = row.querySelector('[data-workout-plan-move="1"]');
+                const remove = row.querySelector('[data-workout-plan-remove]');
+                if (up) up.disabled = index === 0;
+                if (down) down.disabled = index === currentRows.length - 1;
+                if (remove) remove.disabled = currentRows.length === 1;
+            });
+        };
+
+        const bindRow = (row) => {
+            row.querySelectorAll('[data-workout-plan-move]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const currentRows = rows();
+                    const index = currentRows.indexOf(row);
+                    const direction = Number(button.dataset.workoutPlanMove || 0);
+                    const target = currentRows[index + direction];
+                    if (!target) return;
+
+                    if (direction < 0) {
+                        items.insertBefore(row, target);
+                    } else {
+                        items.insertBefore(row, target.nextElementSibling);
+                    }
+                    button.focus();
+                    renumber();
+                });
+            });
+
+            row.querySelector('[data-workout-plan-remove]')?.addEventListener('click', () => {
+                if (rows().length <= 1) return;
+                row.remove();
+                renumber();
+            });
+        };
+
+        rows().forEach(bindRow);
+        renumber();
+
+        addButton.addEventListener('click', () => {
+            const fragment = template.content.cloneNode(true);
+            const row = fragment.querySelector('[data-workout-plan-item]');
+            if (!row) return;
+
+            row.querySelectorAll('[id], [for], [name]').forEach((element) => {
+                ['id', 'for', 'name'].forEach((attribute) => {
+                    const value = element.getAttribute(attribute);
+                    if (value?.includes('__KEY__')) {
+                        element.setAttribute(attribute, value.replaceAll('__KEY__', String(nextKey)));
+                    }
+                });
+            });
+            nextKey += 1;
+            bindRow(row);
+            items.append(fragment);
+            renumber();
+            initSearchSelects();
+
+            const exerciseSelect = row.querySelector('select[data-search-select]');
+            const searchInput = exerciseSelect?.closest('[data-search-select-wrapper]')
+                ?.querySelector('[data-search-select-search]');
+            searchInput?.focus();
+        });
+
+        form.addEventListener('submit', renumber);
+    });
+
     document.querySelectorAll('form[data-confirm]').forEach((form) => {
         form.addEventListener('submit', (event) => {
             const message = form.dataset.confirm || 'Are you sure?';

@@ -26,6 +26,7 @@ The main layout is `views/templates/basic.html.php`. It provides:
 | `views/home/` | Authenticated dashboard landing page. |
 | `views/exercises/` | Exercise library, exercise form, exercise log form, and exercise log list. |
 | `views/goals/` | Goal list, goal creation/edit forms, progress update form, and goal log list. |
+| `views/workoutplans/` | Workout-plan list, editor, detail projection, and enact review pages. |
 | `views/musclegroups/` | Muscle group forms, weekly progress page, category list, and category form. |
 | `views/templates/` | Shared layout templates. |
 
@@ -48,6 +49,7 @@ The app uses multiple linked CSS files from `public/css/`.
 | `pages/dashboard.css` | Dashboard-specific styles, including pinned goal cards, circular progress indicators, and dashboard progress rows. |
 | `pages/exercises.css` | Exercise page-specific styles, including set-credit controls and compact logs. |
 | `pages/goals.css` | Goal page-specific styles, including progress cards and estimate options. |
+| `pages/workout-plans.css` | Workout-plan editor, projection, and enactment layouts. |
 | `pages/muscle-groups.css` | Muscle group page-specific styles, including category tags, grouped sections, and compact progress rows. |
 | `app.css` | Present but currently only contains a comment. |
 
@@ -81,6 +83,9 @@ Current behaviors:
   - Arrow Up and Arrow Down provide keyboard ordering.
   - Completed moves are saved immediately, and failed saves restore the prior order.
   - Reordering is constrained to entries from the same Denver-local calendar day.
+- Manages workout-plan rows:
+  - Exercises can be added, removed, and moved with accessible buttons.
+  - Newly added exercise selects receive the shared searchable-select enhancement.
 - Adds confirmation prompts to forms with `data-confirm`.
 
 The dashboard uses server-rendered pinned item cards and rows. Goal dashboard cards use CSS circular progress indicators, while muscle group and category rows reuse the shared horizontal `.progress-bar` component.

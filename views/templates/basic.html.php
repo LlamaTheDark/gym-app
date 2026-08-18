@@ -26,6 +26,7 @@ $isActive = static fn (string $prefix): string => $path === $prefix || str_start
     <link rel="stylesheet" href="/css/pages/dashboard.css">
     <link rel="stylesheet" href="/css/pages/exercises.css">
     <link rel="stylesheet" href="/css/pages/goals.css">
+    <link rel="stylesheet" href="/css/pages/workout-plans.css">
     <link rel="stylesheet" href="/css/pages/muscle-groups.css">
     <link rel="stylesheet" href="/css/utilities.css">
     <script src="/js/app.js" defer></script>
@@ -38,6 +39,7 @@ $isActive = static fn (string $prefix): string => $path === $prefix || str_start
             <a href="/"<?=$isActive('/')?>>Dashboard</a>
             <a href="/exercises"<?=$isActive('/exercises')?>>Exercises</a>
             <a href="/exercise-log"<?=$isActive('/exercise-log')?>>Exercise Log</a>
+            <a href="/workout-plans"<?=$isActive('/workout-plans')?>>Workout Plans</a>
             <a href="/goals"<?=$isActive('/goals')?>>Goals</a>
             <a href="/muscle-groups"<?=$isActive('/muscle-groups')?>>Muscle Groups</a>
         </nav>

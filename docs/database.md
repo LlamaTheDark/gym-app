@@ -152,6 +152,32 @@ Join table connecting muscle groups to muscle group categories.
 
 The primary key is `(muscle_group_id, category_id)`. The table also has an index on `category_id`.
 
+### `workout_plans`
+
+Stores user-owned reusable workout names.
+
+| Column | Notes |
+| --- | --- |
+| `id` | Serial primary key. |
+| `user_id` | Required reference to `users(id)` with cascade delete. Indexed. |
+| `name` | Required nonblank display name. |
+| `created_at` | Defaults to current timestamp. |
+| `updated_at` | Defaults to current timestamp and changes when the plan is edited. |
+
+### `workout_plan_items`
+
+Stores the ordered exercise and volume template for a workout plan.
+
+| Column | Notes |
+| --- | --- |
+| `id` | Serial primary key. |
+| `workout_plan_id` | Composite reference to the owning plan and user with cascade delete. |
+| `exercise_id` | Composite reference to an exercise owned by the same user. |
+| `user_id` | Required reference to `users(id)` with cascade delete. Indexed. |
+| `position` | Required positive plan position, unique within the plan. |
+| `sets` | Required positive integer. |
+| `reps` | Required positive integer. |
+
 ### `dashboard_pins`
 
 Stores user-owned dashboard pins for goals, muscle groups, and muscle group categories.
@@ -181,3 +207,5 @@ The current PHP application code uses these tables directly:
 - `goals`
 - `goals_log`
 - `dashboard_pins`
+- `workout_plans`
+- `workout_plan_items`

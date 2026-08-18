@@ -26,6 +26,7 @@ use App\MuscleGroup\MuscleGroupCategoryController;
 use App\MuscleGroup\MuscleGroupController;
 use App\Shared\Http\Request;
 use App\Shared\Http\Router;
+use App\WorkoutPlan\WorkoutPlanController;
 
 $request = Request::capture();
 $router = new Router();
@@ -54,6 +55,17 @@ $router->post('/exercise-log/reorder', [ExerciseController::class, 'reorderLogs'
 $router->get('/exercise-log/{id}/edit', [ExerciseController::class, 'editLog'], $auth);
 $router->post('/exercise-log/{id}/update', [ExerciseController::class, 'updateLog'], $auth);
 $router->post('/exercise-log/{id}/delete', [ExerciseController::class, 'deleteLog'], $auth);
+
+$router->get('/workout-plans', [WorkoutPlanController::class, 'index'], $auth);
+$router->get('/workout-plans/create', [WorkoutPlanController::class, 'create'], $auth);
+$router->post('/workout-plans', [WorkoutPlanController::class, 'store'], $auth);
+$router->post('/workout-plans/from-log', [WorkoutPlanController::class, 'storeFromLog'], $auth);
+$router->get('/workout-plans/{id}', [WorkoutPlanController::class, 'show'], $auth);
+$router->get('/workout-plans/{id}/edit', [WorkoutPlanController::class, 'edit'], $auth);
+$router->post('/workout-plans/{id}/update', [WorkoutPlanController::class, 'update'], $auth);
+$router->get('/workout-plans/{id}/enact', [WorkoutPlanController::class, 'enactForm'], $auth);
+$router->post('/workout-plans/{id}/enact', [WorkoutPlanController::class, 'enact'], $auth);
+$router->post('/workout-plans/{id}/delete', [WorkoutPlanController::class, 'delete'], $auth);
 
 $router->get('/goals', [GoalController::class, 'index'], $auth);
 $router->get('/goals/create', [GoalController::class, 'create'], $auth);
